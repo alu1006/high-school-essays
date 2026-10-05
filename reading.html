@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/pagination.css">
 </head>
 <body data-source="reading_data.json" data-work-type="reading" data-items-key="works" data-search-fields="title,author,school,book_name">
 <header class="site-header"><div class="nav-shell">
@@ -28,6 +29,7 @@
   <div class="results-header"><span id="results-count">載入中…</span></div>
   <div id="status-panel" class="status-panel" role="status" aria-live="polite">正在載入作品資料…</div>
   <div id="works-list" class="works-grid" hidden></div>
+  <nav id="pagination" class="pagination" aria-label="作品分頁" hidden><button id="prevPage" class="page-btn" type="button">上一頁</button><span id="pageInfo" class="page-info"></span><button id="nextPage" class="page-btn" type="button">下一頁</button></nav>
 </main>
 <footer class="footer">閱讀心得全文請至<a href="https://www.shs.edu.tw/Customer/Winning/OverIndex" target="_blank" rel="noopener noreferrer">中學生網站閱讀心得得獎作品</a>查詢。</footer>
 <script src="assets/works.js"></script>

@@ -19,6 +19,13 @@
     });
   }
 
+  function paginate(items, requestedPage, pageSize) {
+    const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
+    const page = Math.min(Math.max(Number(requestedPage) || 1, 1), pageCount);
+    const start = (page - 1) * pageSize;
+    return { items: items.slice(start, start + pageSize), page, pageCount };
+  }
+
   function meta(icon, value, className = '') {
     if (!value) return '';
     return `<div class="meta-item ${className}"><i class="fas ${icon}" aria-hidden="true"></i><span>${escapeHtml(value)}</span></div>`;
@@ -58,9 +65,13 @@
       status: document.getElementById('status-panel'), count: document.getElementById('results-count'),
       total: document.getElementById('total-works'), periods: document.getElementById('total-periods'),
       categoryTotal: document.getElementById('total-categories'),
+      pagination: document.getElementById('pagination'), prev: document.getElementById('prevPage'),
+      next: document.getElementById('nextPage'), pageInfo: document.getElementById('pageInfo'),
     };
     let works = [];
     let selectedCategory = '';
+    let currentPage = 1;
+    const pageSize = 20;
 
     function showStatus(message, kind = '') {
       elements.status.className = `status-panel ${kind}`;
@@ -72,10 +83,15 @@
     function apply() {
       const filtered = filterWorks(works, elements.search.value, elements.period.value, selectedCategory, config.fields);
       elements.count.textContent = `顯示 ${filtered.length.toLocaleString()} 篇作品`;
-      if (!filtered.length) return showStatus('沒有找到符合條件的作品', 'empty');
+      if (!filtered.length) { elements.pagination.hidden = true; return showStatus('沒有找到符合條件的作品', 'empty'); }
+      const paged = paginate(filtered, currentPage, pageSize);
+      currentPage = paged.page;
       elements.status.hidden = true;
-      elements.list.innerHTML = filtered.map(work => renderCard(work, config.type)).join('');
+      elements.list.innerHTML = paged.items.map(work => renderCard(work, config.type)).join('');
       elements.list.hidden = false;
+      elements.pageInfo.textContent = `第 ${paged.page} / ${paged.pageCount} 頁`;
+      elements.prev.disabled = paged.page <= 1; elements.next.disabled = paged.page >= paged.pageCount;
+      elements.pagination.hidden = paged.pageCount <= 1;
     }
 
     function setupPeriods() {
@@ -92,7 +108,7 @@
         button.textContent = `${category} (${count})`;
         button.addEventListener('click', () => {
           elements.categories.querySelectorAll('.category-pill').forEach(item => item.classList.remove('active'));
-          button.classList.add('active'); selectedCategory = category; apply();
+          button.classList.add('active'); selectedCategory = category; currentPage = 1; apply();
         });
         elements.categories.appendChild(button);
       });
@@ -113,15 +129,17 @@
       showStatus('作品資料載入失敗，請稍後重新整理頁面。', 'error');
     });
 
-    elements.search.addEventListener('input', apply);
-    elements.period.addEventListener('change', apply);
+    elements.search.addEventListener('input', () => { currentPage = 1; apply(); });
+    elements.period.addEventListener('change', () => { currentPage = 1; apply(); });
+    elements.prev.addEventListener('click', () => { currentPage -= 1; apply(); });
+    elements.next.addEventListener('click', () => { currentPage += 1; apply(); });
     elements.categories?.querySelector('[data-category=""]')?.addEventListener('click', event => {
       elements.categories.querySelectorAll('.category-pill').forEach(item => item.classList.remove('active'));
-      event.currentTarget.classList.add('active'); selectedCategory = ''; apply();
+      event.currentTarget.classList.add('active'); selectedCategory = ''; currentPage = 1; apply();
     });
   }
 
-  const api = { escapeHtml, filterWorks, renderCard, init };
+  const api = { escapeHtml, filterWorks, paginate, renderCard, init };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.WorksApp = api;
   if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', init);

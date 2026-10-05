@@ -1,0 +1,4 @@
+.pagination { display:flex; justify-content:center; align-items:center; gap:14px; margin:24px 0; }
+.page-btn { border:1px solid var(--line); border-radius:9px; background:var(--paper); color:var(--blue-dark); font:inherit; font-weight:700; padding:9px 16px; cursor:pointer; }
+.page-btn:disabled { opacity:.4; cursor:not-allowed; }
+.page-info { color:var(--muted); min-width:110px; text-align:center; }

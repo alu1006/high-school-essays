@@ -70,6 +70,12 @@ class SHSReadingCrawler:
             "periods_covered": len({str(work["competition_period"]) for work in works}),
         }, "works": works}
 
+    @staticmethod
+    def clean_excel_value(value):
+        if not isinstance(value, str):
+            return value
+        return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", value)
+
     def load_checkpoint(self):
         if not self.checkpoint_file.exists():
             return {"completed": [], "works": []}
@@ -179,7 +185,7 @@ class SHSReadingCrawler:
                     completed.add(key)
                     works = self.deduplicate(works)
                     self.save_checkpoint({"completed": sorted(completed), "works": works})
-                    await page.wait_for_timeout(1000)
+                    await page.wait_for_timeout(250)
             await browser.close()
         return self.deduplicate(works)
 
@@ -189,7 +195,7 @@ class SHSReadingCrawler:
         return payload
 
     def save_to_excel(self, works, filename="shs_reading_complete.xlsx"):
-        frame = pd.DataFrame(works)
+        frame = pd.DataFrame(works).map(self.clean_excel_value)
         with pd.ExcelWriter(filename, engine="openpyxl") as writer:
             frame.to_excel(writer, sheet_name="全部資料", index=False)
             if not frame.empty:

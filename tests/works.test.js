@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { filterWorks, escapeHtml, renderCard } = require('../assets/works.js');
+const { filterWorks, escapeHtml, renderCard, paginate } = require('../assets/works.js');
 
 const works = [
   { title: '作品 A', author: '王小明', school: '板橋高中', book_name: '書甲', competition_period: '1150310' },
@@ -35,4 +35,11 @@ test('rendering escapes source values', () => {
   const html = renderCard({ ...works[0], title: '<img src=x>', book_name: '' }, 'reading');
   assert.doesNotMatch(html, /<img/);
   assert.match(html, /&lt;img src=x&gt;/);
+});
+
+test('pagination returns one slice and bounded page metadata', () => {
+  const result = paginate(Array.from({ length: 45 }, (_, index) => index), 3, 20);
+  assert.deepEqual(result.items, [40, 41, 42, 43, 44]);
+  assert.equal(result.page, 3);
+  assert.equal(result.pageCount, 3);
 });

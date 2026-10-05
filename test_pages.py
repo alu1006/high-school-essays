@@ -35,6 +35,7 @@ class AwardPagesTest(unittest.TestCase):
         self.assertEqual(parser.current, [current_href])
         self.assertIn(other_href, parser.links)
         self.assertEqual(len(parser.status), 1)
+        self.assertIn("pagination", Path(filename).read_text(encoding="utf-8"))
 
     def test_essay_page_configuration(self):
         self.assert_page("index.html", "essays_data.json", "essay", "index.html", "reading.html")

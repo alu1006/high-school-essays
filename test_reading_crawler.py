@@ -7,6 +7,9 @@ from shs_reading_crawler import SHSReadingCrawler
 
 
 class ReadingCrawlerTest(unittest.TestCase):
+    def test_excel_value_removes_illegal_control_characters(self):
+        self.assertEqual(SHSReadingCrawler.clean_excel_value("標題\x0b內容"), "標題內容")
+
     def test_expand_data_url_requests_all_filtered_rows(self):
         url = "https://example.test/GetOverAll?draw=1&start=10&length=10&ranking=1"
         expanded = SHSReadingCrawler.expand_data_url(url, 39)

@@ -1,5 +1,6 @@
 __pycache__/
 *.py[cod]
 *.log
+*.html.png
 crawler_checkpoint.json
 reading_crawler_checkpoint.json

@@ -9,21 +9,20 @@
 
 ## 📖 專案簡介
 
-本專案包含兩個主要部分：
+本專案包含三個主要部分：
 1. **網路爬蟲系統** - 自動抓取台灣高中小論文競賽特優作品資料
-2. **線上展示平台** - 提供搜索、篩選功能的響應式網站
+2. **閱讀心得爬蟲** - 自動抓取各梯次閱讀心得特優作品的基本資料
+3. **線上展示平台** - 以兩個獨立頁面提供搜尋、梯次篩選與內容分頁
 
 ### 🌐 線上展示
 **網站地址**: [high-school-essays.codinglu.tw](https://high-school-essays.codinglu.tw)
 
 ## 📊 資料統計
 
-- **總作品數**: 718篇特優作品
-- **競賽類別**: 3個主要類別
-  - 📊 **商業類**: 250篇
-  - 🔧 **工程技術類**: 238篇  
-  - 💻 **資訊類**: 230篇
-- **涵蓋期數**: 25個競賽期數 (從1020331到1140315)
+- **小論文**: 4,011篇特優作品、21個類別、27個競賽梯次
+- **閱讀心得**: 37,878篇特優作品、27個競賽梯次
+- **閱讀心得欄位**: 作者、學校、作品標題、閱讀書名、指導老師、梯次等基本資料
+- **全文說明**: 閱讀心得全文不複製到本專案，以控制資料檔大小；可至官方網站查詢
 - **資料完整度**: 
   - 作者姓名: 100%
   - 作品標題: 100%  
@@ -77,28 +76,40 @@
    python shs_crawler_full.py
    ```
 
-5. **本地運行網站**
+5. **執行閱讀心得爬蟲**
+   ```bash
+   python shs_reading_crawler.py
+   # 重新開始可加 --no-resume，中斷後直接重跑會接續進度
+   ```
+
+6. **本地運行網站**
    ```bash
    python -m http.server 8000
-   # 訪問 http://localhost:8000
+   # 小論文：http://localhost:8000/index.html
+   # 閱讀心得：http://localhost:8000/reading.html
    ```
 
 ## 📁 專案結構
 
 ```
 ├── 🕷️ 爬蟲系統
-│   ├── shs_crawler_full.py      # 完整版爬蟲 (26期數)
+│   ├── shs_crawler_full.py      # 小論文完整爬蟲
+│   ├── shs_reading_crawler.py   # 閱讀心得特優作品爬蟲
 │   ├── test_crawler.py          # 測試版爬蟲 (2期數)
 │   └── requirements.txt         # Python依賴
 │
 ├── 🌐 網站系統  
 │   ├── index.html               # 主頁面
-│   ├── essays_data.json         # 作品數據 (718篇)
+│   ├── reading.html             # 閱讀心得頁面
+│   ├── essays_data.json         # 小論文資料 (4,011篇)
+│   ├── reading_data.json        # 閱讀心得基本資料
+│   ├── assets/                  # 兩頁共用樣式與互動程式
 │   ├── _config.yml              # Jekyll配置
 │   └── CNAME                    # 自訂域名
 │
 ├── 📊 資料檔案
 │   ├── shs_essays_complete.xlsx # 完整Excel資料
+│   ├── shs_reading_complete.xlsx # 閱讀心得Excel資料
 │   └── test_results.xlsx        # 測試結果
 │
 └── 📝 文件
