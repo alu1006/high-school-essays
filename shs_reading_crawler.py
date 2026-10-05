@@ -8,6 +8,7 @@ import os
 import re
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import pandas as pd
 from playwright.async_api import async_playwright
@@ -18,6 +19,7 @@ logger = logging.getLogger(__name__)
 
 class SHSReadingCrawler:
     base_url = "https://www.shs.edu.tw/Customer/Winning/OverIndex"
+    NEXT_PAGE_SELECTOR = "#tableWinningOver_next"
     GRADE_LABELS = {"1": "一", "2": "二", "3": "三"}
     RANKING_LABELS = {1: "特優", 2: "優等", 3: "甲等", "1": "特優", "2": "優等", "3": "甲等"}
 
@@ -80,6 +82,14 @@ class SHSReadingCrawler:
     def save_checkpoint(self, checkpoint):
         self.checkpoint_file.write_text(json.dumps(checkpoint, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    @staticmethod
+    def expand_data_url(url, record_count):
+        parts = urlsplit(url)
+        query = dict(parse_qsl(parts.query, keep_blank_values=True))
+        query["start"] = "0"
+        query["length"] = str(max(int(record_count), 1))
+        return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
+
     async def get_options(self, page, selector):
         options = await page.locator(f"{selector} option").evaluate_all(
             "options => options.map(option => ({value: option.value, text: option.textContent.trim()}))"
@@ -90,9 +100,18 @@ class SHSReadingCrawler:
         await page.select_option("#contest-no", period["value"])
         await page.select_option("#area-id", area["value"])
         await page.select_option("#ranking", "1")
-        await page.locator("#btnSearch").click()
-        await page.wait_for_selector("#tableWinningOver tbody tr", timeout=30000)
-        await page.wait_for_timeout(500)
+        async with page.expect_response(lambda response: "GetOverAll" in response.url) as response_info:
+            await page.locator("#btnSearch").click()
+        response = await response_info.value
+        first_page = await response.json()
+        total = int(first_page.get("recordsFiltered", 0))
+        if total <= len(first_page.get("data", [])):
+            return first_page.get("data", [])
+        expanded = self.expand_data_url(response.url, total)
+        complete_response = await page.request.get(expanded)
+        if not complete_response.ok:
+            raise RuntimeError(f"完整資料查詢失敗：HTTP {complete_response.status}")
+        return (await complete_response.json()).get("data", [])
 
     async def extract_current_page(self, page, period):
         rows = await page.locator("#tableWinningOver tbody tr").evaluate_all("""rows => rows.map(row => {
@@ -118,18 +137,18 @@ class SHSReadingCrawler:
         works = []
         while True:
             works.extend(await self.extract_current_page(page, period))
-            next_button = page.locator("#tableWinningOver_next")
+            next_button = page.locator(self.NEXT_PAGE_SELECTOR)
             if await next_button.count() == 0 or "disabled" in (await next_button.get_attribute("class") or ""):
                 break
-            await next_button.locator("a").click()
+            await next_button.click()
             await page.wait_for_timeout(250)
         return works
 
     async def crawl_combination(self, page, period, area):
         for attempt in range(self.max_retries + 1):
             try:
-                await self.search(page, period, area)
-                return await self.extract_all_pages(page, period)
+                rows = await self.search(page, period, area)
+                return [self.normalize_row(row, period["text"]) for row in rows]
             except Exception as error:
                 if attempt >= self.max_retries:
                     raise

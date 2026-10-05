@@ -7,6 +7,16 @@ from shs_reading_crawler import SHSReadingCrawler
 
 
 class ReadingCrawlerTest(unittest.TestCase):
+    def test_expand_data_url_requests_all_filtered_rows(self):
+        url = "https://example.test/GetOverAll?draw=1&start=10&length=10&ranking=1"
+        expanded = SHSReadingCrawler.expand_data_url(url, 39)
+        self.assertIn("start=0", expanded)
+        self.assertIn("length=39", expanded)
+        self.assertIn("ranking=1", expanded)
+
+    def test_next_page_selector_targets_the_clickable_anchor(self):
+        self.assertEqual(SHSReadingCrawler.NEXT_PAGE_SELECTOR, "#tableWinningOver_next")
+
     def test_selectable_options_drop_blank_values(self):
         options = [
             {"value": "", "text": "--選擇--"},
