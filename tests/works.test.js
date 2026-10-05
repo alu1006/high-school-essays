@@ -28,6 +28,13 @@ test('reading cards link to the official award search page', () => {
   assert.match(html, /rel="noopener noreferrer"/);
 });
 
+test('reading cards with saved content link to the local detail page', () => {
+  const html = renderCard({ ...works[0], id: '123', content_available: true }, 'reading');
+  assert.match(html, /reading-detail\.html\?period=1150310&amp;id=123/);
+  assert.match(html, /本站閱讀全文/);
+  assert.doesNotMatch(html, /data-copy-title/);
+});
+
 test('copy-title attributes escape unsafe title text', () => {
   const html = renderCard({ ...works[0], title: '「書」&<心得>' }, 'reading');
   assert.match(html, /data-copy-title="「書」&amp;&lt;心得&gt;"/);

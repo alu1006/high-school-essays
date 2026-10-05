@@ -4,3 +4,4 @@ __pycache__/
 *.html.png
 crawler_checkpoint.json
 reading_crawler_checkpoint.json
+reading_content_checkpoint.json

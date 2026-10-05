@@ -40,6 +40,8 @@
     const supervisor = meta('fa-chalkboard-teacher', work.supervisor);
     const action = isEssay && work.pdf_link
       ? `<a href="${escapeHtml(work.pdf_link)}" target="_blank" rel="noopener noreferrer" class="work-btn"><i class="fas fa-file-pdf" aria-hidden="true"></i>查看 PDF</a>`
+      : !isEssay && work.content_available
+        ? `<a href="reading-detail.html?period=${encodeURIComponent(work.competition_period)}&amp;id=${encodeURIComponent(work.id)}" class="work-btn"><i class="fas fa-book-reader" aria-hidden="true"></i>本站閱讀全文</a>`
       : !isEssay
         ? `<a href="https://www.shs.edu.tw/Customer/Winning/OverIndex" target="_blank" rel="noopener noreferrer" class="work-btn" data-copy-title="${escapeHtml(work.title)}"><i class="fas fa-copy" aria-hidden="true"></i>複製標題並前往官方查詢</a>`
         : '';
