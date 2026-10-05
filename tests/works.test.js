@@ -19,10 +19,12 @@ test('HTML values are escaped before card rendering', () => {
   assert.equal(escapeHtml('<script>'), '&lt;script&gt;');
 });
 
-test('reading cards show books without per-work links', () => {
+test('reading cards link to the official award search page', () => {
   const html = renderCard({ ...works[0], supervisor: '', ranking: '特優' }, 'reading');
   assert.match(html, /書甲/);
-  assert.doesNotMatch(html, /target="_blank"/);
+  assert.match(html, /https:\/\/www\.shs\.edu\.tw\/Customer\/Winning\/OverIndex/);
+  assert.match(html, /前往官方網站查詢全文/);
+  assert.match(html, /rel="noopener noreferrer"/);
 });
 
 test('essay cards use safe external links', () => {

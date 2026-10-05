@@ -40,7 +40,9 @@
     const supervisor = meta('fa-chalkboard-teacher', work.supervisor);
     const action = isEssay && work.pdf_link
       ? `<a href="${escapeHtml(work.pdf_link)}" target="_blank" rel="noopener noreferrer" class="work-btn"><i class="fas fa-file-pdf" aria-hidden="true"></i>查看 PDF</a>`
-      : '';
+      : !isEssay
+        ? `<a href="https://www.shs.edu.tw/Customer/Winning/OverIndex" target="_blank" rel="noopener noreferrer" class="work-btn"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>前往官方網站查詢全文</a>`
+        : '';
     return `<article class="work-card">
       <div class="work-header"><h2 class="work-title">${escapeHtml(work.title)}</h2>${tag}</div>
       ${book}
