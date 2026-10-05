@@ -2,3 +2,4 @@
 .page-btn { border:1px solid var(--line); border-radius:9px; background:var(--paper); color:var(--blue-dark); font:inherit; font-weight:700; padding:9px 16px; cursor:pointer; }
 .page-btn:disabled { opacity:.4; cursor:not-allowed; }
 .page-info { color:var(--muted); min-width:110px; text-align:center; }
+.copy-status { position:fixed; right:20px; bottom:20px; z-index:20; max-width:min(420px,calc(100vw - 40px)); padding:12px 16px; border-radius:10px; background:#163d76; color:#fff; box-shadow:0 8px 26px rgba(15,35,65,.22); }

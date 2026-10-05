@@ -23,8 +23,14 @@ test('reading cards link to the official award search page', () => {
   const html = renderCard({ ...works[0], supervisor: '', ranking: '特優' }, 'reading');
   assert.match(html, /書甲/);
   assert.match(html, /https:\/\/www\.shs\.edu\.tw\/Customer\/Winning\/OverIndex/);
-  assert.match(html, /前往官方網站查詢全文/);
+  assert.match(html, /複製標題並前往官方查詢/);
+  assert.match(html, /data-copy-title="作品 A"/);
   assert.match(html, /rel="noopener noreferrer"/);
+});
+
+test('copy-title attributes escape unsafe title text', () => {
+  const html = renderCard({ ...works[0], title: '「書」&<心得>' }, 'reading');
+  assert.match(html, /data-copy-title="「書」&amp;&lt;心得&gt;"/);
 });
 
 test('essay cards use safe external links', () => {

@@ -41,7 +41,7 @@
     const action = isEssay && work.pdf_link
       ? `<a href="${escapeHtml(work.pdf_link)}" target="_blank" rel="noopener noreferrer" class="work-btn"><i class="fas fa-file-pdf" aria-hidden="true"></i>查看 PDF</a>`
       : !isEssay
-        ? `<a href="https://www.shs.edu.tw/Customer/Winning/OverIndex" target="_blank" rel="noopener noreferrer" class="work-btn"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>前往官方網站查詢全文</a>`
+        ? `<a href="https://www.shs.edu.tw/Customer/Winning/OverIndex" target="_blank" rel="noopener noreferrer" class="work-btn" data-copy-title="${escapeHtml(work.title)}"><i class="fas fa-copy" aria-hidden="true"></i>複製標題並前往官方查詢</a>`
         : '';
     return `<article class="work-card">
       <div class="work-header"><h2 class="work-title">${escapeHtml(work.title)}</h2>${tag}</div>
@@ -69,6 +69,7 @@
       categoryTotal: document.getElementById('total-categories'),
       pagination: document.getElementById('pagination'), prev: document.getElementById('prevPage'),
       next: document.getElementById('nextPage'), pageInfo: document.getElementById('pageInfo'),
+      copyStatus: document.getElementById('copy-status'),
     };
     let works = [];
     let selectedCategory = '';
@@ -135,6 +136,22 @@
     elements.period.addEventListener('change', () => { currentPage = 1; apply(); });
     elements.prev.addEventListener('click', () => { currentPage -= 1; apply(); });
     elements.next.addEventListener('click', () => { currentPage += 1; apply(); });
+    elements.list.addEventListener('click', event => {
+      const link = event.target.closest('[data-copy-title]');
+      if (!link) return;
+      const title = link.dataset.copyTitle;
+      navigator.clipboard?.writeText(title).then(() => {
+        if (!elements.copyStatus) return;
+        elements.copyStatus.textContent = `已複製作品標題：${title}`;
+        elements.copyStatus.hidden = false;
+        window.setTimeout(() => { elements.copyStatus.hidden = true; }, 4000);
+      }).catch(() => {
+        if (elements.copyStatus) {
+          elements.copyStatus.textContent = '無法自動複製，請手動複製作品標題。';
+          elements.copyStatus.hidden = false;
+        }
+      });
+    });
     elements.categories?.querySelector('[data-category=""]')?.addEventListener('click', event => {
       elements.categories.querySelectorAll('.category-pill').forEach(item => item.classList.remove('active'));
       event.currentTarget.classList.add('active'); selectedCategory = ''; currentPage = 1; apply();
