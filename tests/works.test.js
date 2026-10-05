@@ -1,0 +1,38 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { filterWorks, escapeHtml, renderCard } = require('../assets/works.js');
+
+const works = [
+  { title: '作品 A', author: '王小明', school: '板橋高中', book_name: '書甲', competition_period: '1150310' },
+  { title: '作品 B', author: '李小華', school: '嘉義高工', book_name: '書乙', competition_period: '1141009' },
+];
+
+test('reading search includes the book name', () => {
+  assert.deepEqual(filterWorks(works, '書甲', '', '', ['title', 'author', 'school', 'book_name']), [works[0]]);
+});
+
+test('period filter compares normalized strings', () => {
+  assert.deepEqual(filterWorks(works, '', 1141009, '', ['title']), [works[1]]);
+});
+
+test('HTML values are escaped before card rendering', () => {
+  assert.equal(escapeHtml('<script>'), '&lt;script&gt;');
+});
+
+test('reading cards show books without per-work links', () => {
+  const html = renderCard({ ...works[0], supervisor: '', ranking: '特優' }, 'reading');
+  assert.match(html, /書甲/);
+  assert.doesNotMatch(html, /target="_blank"/);
+});
+
+test('essay cards use safe external links', () => {
+  const html = renderCard({ ...works[0], category: '文學類', pdf_link: 'https://example.com/a.pdf' }, 'essay');
+  assert.match(html, /文學類/);
+  assert.match(html, /rel="noopener noreferrer"/);
+});
+
+test('rendering escapes source values', () => {
+  const html = renderCard({ ...works[0], title: '<img src=x>', book_name: '' }, 'reading');
+  assert.doesNotMatch(html, /<img/);
+  assert.match(html, /&lt;img src=x&gt;/);
+});

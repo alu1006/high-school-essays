@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>台灣高中閱讀心得特優作品集</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-source="reading_data.json" data-work-type="reading" data-items-key="works" data-search-fields="title,author,school,book_name">
+<header class="site-header"><div class="nav-shell">
+  <a class="brand" href="index.html"><span class="brand-mark"><i class="fas fa-graduation-cap"></i></span>高中得獎作品集</a>
+  <nav class="work-type-nav" aria-label="作品類型">
+    <a href="index.html">小論文得獎作品</a><a href="reading.html" aria-current="page">閱讀心得得獎作品</a>
+  </nav>
+  <a class="github-link" href="https://github.com/alu1006/high-school-essays" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i> GitHub</a>
+</div></header>
+<section class="hero"><div class="eyebrow">READING REFLECTION AWARDS</div>
+  <h1>台灣高中<span>閱讀心得</span>特優作品</h1><p>彙整各梯次特優作品資料，依心得題目、作者、學校與閱讀書名快速查找。</p>
+  <div class="stats"><div><div id="total-works" class="stat-number">—</div><div class="stat-label">篇作品</div></div><div><div id="total-periods" class="stat-number">—</div><div class="stat-label">競賽梯次</div></div></div>
+</section>
+<main class="main-content">
+  <section class="search-panel" aria-label="搜尋與篩選">
+    <div class="search-wrap"><i class="fas fa-search"></i><input id="searchInput" class="search-input" type="search" placeholder="搜尋心得題目、作者、學校、閱讀書名…" aria-label="搜尋閱讀心得"></div>
+    <div class="filter-row"><select id="periodFilter" class="filter-select" aria-label="選擇競賽梯次"><option value="">所有梯次</option></select></div>
+  </section>
+  <div class="results-header"><span id="results-count">載入中…</span></div>
+  <div id="status-panel" class="status-panel" role="status" aria-live="polite">正在載入作品資料…</div>
+  <div id="works-list" class="works-grid" hidden></div>
+</main>
+<footer class="footer">閱讀心得全文請至<a href="https://www.shs.edu.tw/Customer/Winning/OverIndex" target="_blank" rel="noopener noreferrer">中學生網站閱讀心得得獎作品</a>查詢。</footer>
+<script src="assets/works.js"></script>
+</body></html>
