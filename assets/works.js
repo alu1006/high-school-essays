@@ -129,6 +129,13 @@
       elements.periods.textContent = data.metadata?.periods_covered ?? new Set(works.map(item => item.competition_period)).size;
       if (elements.categoryTotal) elements.categoryTotal.textContent = Object.keys(data.metadata?.categories || {}).length;
       setupPeriods(); setupCategories(data.metadata?.categories); apply();
+      const checked = document.getElementById('checked-on');
+      fetch('sync-status.json').then(response => response.ok ? response.json() : null).then(status => {
+        const total = config.type === 'essay' ? status?.essays : status?.reading;
+        if (!checked || total !== works.length || !status.checked_on) return;
+        checked.textContent = `最近核對 ${status.checked_on} · 每週一更新`;
+        checked.hidden = false;
+      }).catch(() => { /* The works remain usable without a check date. */ });
     }).catch(error => {
       console.error('作品資料載入失敗', error);
       showStatus('作品資料載入失敗，請稍後重新整理頁面。', 'error');

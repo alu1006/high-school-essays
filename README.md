@@ -1,11 +1,11 @@
-# 台灣高中小論文競賽作品集 🎓
+# 台灣高中小論文與閱讀心得特優作品集 🎓
 
 [![Website](https://img.shields.io/website?url=https%3A%2F%2Fhigh-school-essays.codinglu.tw)](https://high-school-essays.codinglu.tw)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Live-brightgreen)](https://high-school-essays.codinglu.tw)
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue)](https://python.org)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> 一個完整的台灣高中學科能力競賽小論文作品爬蟲系統與線上展示平台
+> 從 [CodingLu 互動教材與工具](https://codinglu.tw/resources#high-school-essays) 進入作品集，依梯次、標題、學校或作者查找得獎作品。
 
 ## 📖 專案簡介
 
@@ -15,24 +15,28 @@
 3. **線上展示平台** - 以兩個獨立頁面提供搜尋、梯次篩選與內容分頁
 
 ### 🌐 線上展示
-**網站地址**: [high-school-essays.codinglu.tw](https://high-school-essays.codinglu.tw)
+[小論文得獎作品](https://high-school-essays.codinglu.tw/) · [閱讀心得得獎作品](https://high-school-essays.codinglu.tw/reading.html)
 
 ## 📊 資料統計
 
-- **小論文**: 4,011篇特優作品、21個類別、27個競賽梯次
-- **閱讀心得**: 37,878篇特優作品、27個競賽梯次
+- 可在[最近一次核對結果](https://high-school-essays.codinglu.tw/sync-status.json)查看小論文、閱讀心得、已儲存全文的實際篇數與日期。
 - **閱讀心得欄位**: 作者、學校、作品標題、閱讀書名、指導老師、梯次等基本資料
-- **全文說明**: 已保存近三期（1150310、1141009、1140310）共 2,812 篇全文，其餘梯次可由作品卡片前往官方查詢
-- **資料完整度**: 
-  - 作者姓名: 100%
-  - 作品標題: 100%  
-  - PDF連結: 100%
-  - 指導老師: 70.8%
+- **全文說明**: 每次補齊最近三期閱讀心得全文，保留先前已存的梯次，其餘作品可由卡片前往官方查詢。
+
+## 定期更新
+
+[GitHub Actions](https://github.com/alu1006/high-school-essays/actions/workflows/update-essays.yml) 預定每週一台灣時間 06:17 執行，也能從 master 手動執行 Run workflow。排程在雲端運作，無需開啟個人電腦。
+
+1. 從[小論文](https://www.shs.edu.tw/Customer/Winning/EssayIndex)與[閱讀心得](https://www.shs.edu.tw/Customer/Winning/OverIndex)取得官方梯次。查詢小論文各期的所有分頁，依分區查詢閱讀心得新梯次、缺少的梯次及原有最新三期。
+2. 僅收錄特優。已列出但尚無得獎作品的新梯次會留待下次查詢。清單有重複編號、分頁不完整、單期原有編號消失超過 5% 或近期全文下載失敗時，停止發布，保留線上版本。
+3. 自動更新有異動的 JSON 與 Excel，成功後記錄核對日期至 sync-status.json。機器人提交後另行要求 GitHub Pages 建置，核對部署版本和線上狀態檔。
+
+在本機使用 Python 3.11 安裝 requirements.txt 後執行 `python update_awards.py`。此流程使用 HTTP 查詢，不需安裝 Chromium。若排程失敗，可從上方工作流程開啟紀錄查看原因，修正後重新執行。
 
 ## ✨ 主要功能
 
 ### 🕷️ 爬蟲系統特色
-- **全自動化**: 支援所有26個競賽期數的完整爬取
+- **全自動化**: 依中學生網站的梯次清單發現新資料
 - **動態鍵值**: 自動提取PDF檢視的動態key
 - **錯誤處理**: 完整的錯誤處理與重試機制
 - **資料驗證**: 自動驗證資料完整性
@@ -42,8 +46,8 @@
 - **智慧搜索**: 支援作品標題、作者、學校、指導老師搜索
 - **多重篩選**: 按類別、競賽期數篩選
 - **響應式設計**: 完美支援桌面與行動裝置
-- **PDF直連**: 每篇作品提供直接PDF下載連結
-- **閱讀心得全文**: 近三期作品可直接在本站閱讀完整心得
+- **PDF直連**: 小論文連往官方 PDF
+- **閱讀心得全文**: 近三期與已儲存的舊作品可直接在本站閱讀完整心得
 - **統計資訊**: 即時顯示資料統計與分布
 
 ## 🚀 快速開始
@@ -67,29 +71,23 @@
    playwright install chromium
    ```
 
-3. **執行測試爬蟲**
+3. **跑測試**
    ```bash
-   python test_crawler.py
+   python -m unittest discover
+   node --test tests/works.test.js
    ```
 
-4. **執行完整爬蟲** (預計2-3小時)
+4. **同步兩類作品**
    ```bash
-   python shs_crawler_full.py
+   python update_awards.py
    ```
 
-5. **執行閱讀心得爬蟲**
+5. **單獨補抓閱讀心得全文**
    ```bash
-   python shs_reading_crawler.py
-   # 重新開始可加 --no-resume，中斷後直接重跑會接續進度
+   python shs_reading_content_crawler.py --periods 3
    ```
 
-6. **儲存最近三期閱讀心得全文**
-   ```bash
-   python shs_reading_content_crawler.py
-   # 也可指定梯次：python shs_reading_content_crawler.py --periods 1150310 1141009 1140310
-   ```
-
-7. **本地運行網站**
+6. **本地運行網站**
    ```bash
    python -m http.server 8000
    # 小論文：http://localhost:8000/index.html
@@ -101,7 +99,9 @@
 
 ```
 ├── 🕷️ 爬蟲系統
-│   ├── shs_crawler_full.py      # 小論文完整爬蟲
+│   ├── update_awards.py        # 排程及本機同步入口
+│   ├── shs_awards_source.py    # 官方清單分頁查詢
+│   ├── shs_crawler_full.py      # 舊版瀏覽器爬蟲與小論文匯出
 │   ├── shs_reading_crawler.py   # 閱讀心得特優作品爬蟲
 │   ├── shs_reading_content_crawler.py # 閱讀心得全文爬蟲
 │   ├── test_crawler.py          # 測試版爬蟲 (2期數)
@@ -111,9 +111,10 @@
 │   ├── index.html               # 主頁面
 │   ├── reading.html             # 閱讀心得頁面
 │   ├── reading-detail.html      # 閱讀心得全文頁面
-│   ├── essays_data.json         # 小論文資料 (4,011篇)
+│   ├── essays_data.json         # 小論文資料
 │   ├── reading_data.json        # 閱讀心得基本資料
-│   ├── reading_content/         # 近三期閱讀心得全文（依梯次分檔）
+│   ├── reading_content/         # 已保存的閱讀心得全文（依梯次分檔）
+│   ├── sync-status.json         # 最近成功核對日期與篇數
 │   ├── assets/                  # 兩頁共用樣式與互動程式
 │   ├── _config.yml              # Jekyll配置
 │   └── CNAME                    # 自訂域名
@@ -148,14 +149,8 @@
 
 ### 爬蟲使用
 ```bash
-# 快速測試 (2個期數)
-python test_crawler.py
-
-# 完整爬取 (26個期數，約2-3小時)
-python shs_crawler_full.py
-
-# 轉換資料為JSON格式
-python convert_to_json.py
+# 查詢兩類特優作品，更新網站資料及試算表
+python update_awards.py
 ```
 
 ### 網站部署
@@ -188,7 +183,7 @@ python convert_to_json.py
 - **商業類** (ID: 11): 商業管理、經濟貿易相關主題
 
 ### 資料範圍
-- **時間跨度**: 2013-2025年 (1020331-1140315)
+- **時間跨度**: 自 2013 年起，最新梯次見各頁篩選選單
 - **獎項等級**: 僅收錄「特優」等級作品
 - **資料欄位**: 作者、指導老師、學校、標題、PDF連結等
 

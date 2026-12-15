@@ -25,6 +25,13 @@ class PageParser(HTMLParser):
 
 
 class AwardPagesTest(unittest.TestCase):
+    def test_every_award_page_links_back_to_the_tool_directory(self):
+        for filename in ("index.html", "reading.html", "reading-detail.html"):
+            with self.subTest(page=filename):
+                parser = PageParser()
+                parser.feed(Path(filename).read_text(encoding="utf-8"))
+                self.assertIn("https://codinglu.tw/resources#high-school-essays", parser.links)
+
     def assert_page(self, filename, data_source, work_type, current_href, other_href):
         parser = PageParser()
         parser.feed(Path(filename).read_text(encoding="utf-8"))

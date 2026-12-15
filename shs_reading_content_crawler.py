@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import json
 import warnings
+from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
@@ -59,10 +60,25 @@ class ReadingContentCrawler:
         }
 
     @staticmethod
+    def matches(work, item):
+        if not item or str(item.get("id")) != str(work["id"]):
+            return False
+        if str(item.get("competition_period")) != str(work["competition_period"]):
+            return False
+        if not item.get("title") or item["title"].strip() != work["title"].strip():
+            return False
+        if item.get("book_name", "").strip() != work.get("book_name", "").strip():
+            return False
+        body = item.get("content") or ""
+        return bool(BeautifulSoup(body, "html.parser").get_text(strip=True))
+
+    @staticmethod
     def mark_available(works, available_ids):
         for work in works:
             if str(work.get("id", "")) in available_ids:
                 work["content_available"] = True
+            else:
+                work.pop("content_available", None)
 
     def load_source(self):
         return json.loads(self.source.read_text(encoding="utf-8"))
@@ -83,7 +99,10 @@ class ReadingContentCrawler:
                          "last_updated": datetime.now().strftime("%Y-%m-%d %H:%M:%S")},
             "works": works,
         }
-        self.period_path(period).write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        path = self.period_path(period)
+        temporary = path.with_suffix(".json.tmp")
+        temporary.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        temporary.replace(path)
 
     async def fetch_one(self, request, work, semaphore):
         async with semaphore:
@@ -100,40 +119,58 @@ class ReadingContentCrawler:
                     result = await response.json()
                     if result.get("Code") != 200 or not result.get("Data"):
                         raise RuntimeError(result.get("Msg") or "官方未回傳內容")
-                    return self.normalize_content(work["id"], work["competition_period"], result["Data"])
+                    item = self.normalize_content(work["id"], work["competition_period"], result["Data"])
+                    if not self.matches(work, item):
+                        raise RuntimeError(f"作品 {work['id']} 的全文與清單不符或正文為空")
+                    return item
                 except Exception:
                     if attempt >= self.retries:
                         raise
                     await asyncio.sleep(1 + attempt)
 
-    async def run(self, period_count=3, limit=None):
-        source = self.load_source()
-        works = source["works"]
-        periods = self.recent_periods(works, period_count)
+    async def download_period(self, period, saved, pending):
         semaphore = asyncio.Semaphore(self.concurrency)
         async with async_playwright() as playwright:
             request = await playwright.request.new_context(base_url="https://www.shs.edu.tw")
-            await request.get(self.base_url)
-            for period in periods:
-                period_works = [work for work in works if str(work["competition_period"]) == period]
-                saved = self.load_period(period)
-                pending = [work for work in period_works if str(work["id"]) not in saved]
-                if limit:
-                    pending = pending[:limit]
-                print(f"{period}: 已有 {len(saved)}，待抓 {len(pending)}")
+            try:
+                await request.get(self.base_url)
                 for start in range(0, len(pending), self.concurrency * 4):
                     batch = pending[start:start + self.concurrency * 4]
                     results = await asyncio.gather(*(self.fetch_one(request, work, semaphore) for work in batch))
                     saved.update({item["id"]: item for item in results})
                     self.save_period(period, saved)
-                    print(f"{period}: {len(saved)}/{len(period_works)}")
-            await request.dispose()
-        available = set()
-        for period in periods:
-            available.update(self.load_period(period).keys())
-        self.mark_available(works, available)
-        self.source.write_text(json.dumps(source, ensure_ascii=False, indent=2), encoding="utf-8")
-        return periods, len(available)
+                    print(f"{period}: 已下載 {start + len(batch)}/{len(pending)}")
+            finally:
+                await request.dispose()
+
+    async def sync(self, works, period_count=3, limit=None) -> int:
+        """Fetch missing recent content and restore valid links for every period."""
+        grouped = defaultdict(list)
+        for work in works:
+            grouped[str(work["competition_period"])].append(work)
+        recent = self.recent_periods(works, period_count)
+        total = 0
+        for period, period_works in grouped.items():
+            saved = self.load_period(period)
+            available = {str(work["id"]) for work in period_works
+                         if self.matches(work, saved.get(str(work["id"])))}
+            if period in recent:
+                pending = [work for work in period_works if str(work["id"]) not in available][:limit]
+                if pending:
+                    await self.download_period(period, saved, pending)
+                    available.update(str(work["id"]) for work in pending)
+            self.mark_available(period_works, available)
+            total += len(available)
+        return total
+
+    async def run(self, period_count=3, limit=None):
+        source = self.load_source()
+        works = source["works"]
+        previous = [work.get("content_available") for work in works]
+        count = await self.sync(works, period_count, limit)
+        if previous != [work.get("content_available") for work in works]:
+            self.source.write_text(json.dumps(source, ensure_ascii=False, indent=2), encoding="utf-8")
+        return self.recent_periods(works, period_count), count
 
 
 async def main():

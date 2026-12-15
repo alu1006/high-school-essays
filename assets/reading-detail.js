@@ -29,8 +29,8 @@
     document.getElementById('detail-period').textContent = `第 ${period} 梯次`;
     document.getElementById('detail-book').textContent = work.book_name || '未提供閱讀書名';
     const sections = [
-      ['book-info', '書籍資料', work.book_info], ['abstract', '內容簡介', work.abstract],
-      ['content', '內容摘錄', work.content], ['discussion', '我的觀點', work.discussion],
+      ['book-info', '圖書作者與內容簡介', work.book_info], ['abstract', '內容摘錄', work.abstract],
+      ['content', '我的觀點', work.content], ['discussion', '討論議題', work.discussion],
     ];
     sections.forEach(([elementId, heading, html]) => {
       const section = document.getElementById(elementId);
