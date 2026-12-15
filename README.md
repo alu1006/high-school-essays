@@ -25,13 +25,20 @@
 
 ## 定期更新
 
-[GitHub Actions](https://github.com/alu1006/high-school-essays/actions/workflows/update-essays.yml) 預定每週一台灣時間 06:17 執行，也能從 master 手動執行 Run workflow。排程在雲端運作，無需開啟個人電腦。
+[GitHub Actions](https://github.com/alu1006/high-school-essays/actions/workflows/update-essays.yml) 每年依下表自動抓取特優作品。兩類作品各自更新清單、試算表與最近核對日期。
 
-1. 從[小論文](https://www.shs.edu.tw/Customer/Winning/EssayIndex)與[閱讀心得](https://www.shs.edu.tw/Customer/Winning/OverIndex)取得官方梯次。查詢小論文各期的所有分頁，依分區查詢閱讀心得新梯次、缺少的梯次及原有最新三期。
+| 作品 | 每年更新日期 | 台灣時間 |
+| --- | --- | --- |
+| 閱讀心得與全文 | 4 月 25 日、11 月 15 日 | 06:17 |
+| 小論文與 PDF 連結 | 4 月 30 日、11 月 25 日 | 06:17 |
+
+每月 1 日只維護 GitHub 排程的啟用狀態，避免兩次公告間隔超過 [60 天閒置期限](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)。維護作業不查詢中學生網站、不提交資料。從 master 手動執行 Run workflow 時，預設的 check 僅執行測試，另可選 reading 或 essay 單獨補抓。
+
+1. 依當次排程從[小論文](https://www.shs.edu.tw/Customer/Winning/EssayIndex)或[閱讀心得](https://www.shs.edu.tw/Customer/Winning/OverIndex)取得官方梯次。小論文查詢各期的所有分頁，閱讀心得依分區查詢新梯次、缺少的梯次及原有最新三期。
 2. 僅收錄特優。已列出但尚無得獎作品的新梯次會留待下次查詢。清單有重複編號、分頁不完整、閱讀心得原有分區整區缺漏、單期原有編號消失超過 5% 或近期全文下載失敗時，停止發布，保留線上版本。
 3. 自動更新有異動的 JSON 與 Excel，成功後記錄核對日期至 sync-status.json。提交後等待 GitHub Pages 建置，必要時補送建置要求，再核對部署版本和線上狀態檔。
 
-在本機使用 Python 3.11 安裝 requirements.txt 後執行 `python update_awards.py`。此流程使用 HTTP 查詢，不需安裝 Chromium。若排程失敗，可從上方工作流程開啟紀錄查看原因，修正後重新執行。
+在本機使用 Python 3.11 安裝 requirements.txt 後執行 `python update_awards.py --kind reading` 或 `python update_awards.py --kind essay`。省略參數可手動更新兩類作品。此流程使用 HTTP 查詢，不需安裝 Chromium。若排程失敗，可從上方工作流程開啟紀錄查看原因，修正後重新執行。
 
 ## ✨ 主要功能
 

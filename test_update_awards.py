@@ -51,6 +51,41 @@ class RefreshTest(unittest.TestCase):
 
 
 class SyncTest(unittest.IsolatedAsyncioTestCase):
+    async def test_independent_lists_and_check_dates(self):
+        for kind in ("reading", "essay"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                previous = {"essay_checked_on": "2025-11-25", "reading_checked_on": "2025-11-15",
+                            "essays": 5, "reading": 7, "full_texts": 3}
+                path = root / "sync-status.json"
+                path.write_text(json.dumps(previous), encoding="utf-8")
+                # The other list is deliberately absent. It must not be read or written.
+                name, key = ("reading", "works") if kind == "reading" else ("essays", "essays")
+                (root / f"{name}_data.json").write_text(json.dumps({key: [work(1)]}), encoding="utf-8")
+                source = Mock()
+                source.periods.return_value = ["1150310"]
+                source.fetch_period.return_value = [work(1), work(2)]
+
+                async def download(works, output):
+                    self.assertEqual(kind, "reading")
+                    for row in works:
+                        row["content_available"] = True
+                    return len(works)
+
+                await sync(root, source, kind=kind, download=download)
+                source.periods.assert_called_once_with(kind)
+                source.fetch_period.assert_called_once_with(kind, "1150310")
+                status = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(status[name], 2)
+                self.assertNotEqual(status[f"{kind}_checked_on"], previous[f"{kind}_checked_on"])
+                other, other_key = ("essay", "essays") if kind == "reading" else ("reading", "reading")
+                self.assertEqual(status[f"{other}_checked_on"], previous[f"{other}_checked_on"])
+                self.assertEqual(status[other_key], previous[other_key])
+                self.assertEqual(status["full_texts"], 2 if kind == "reading" else 3)
+                self.assertFalse((root / f"{other_key}_data.json").exists())
+                self.assertFalse((root / f"shs_{other_key}_complete.xlsx").exists())
+                self.assertTrue((root / f"shs_{name}_complete.xlsx").is_file())
+
     async def test_failure_before_publication_and_idempotent_refresh(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

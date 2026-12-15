@@ -2,28 +2,78 @@ name: Sync SHS awards
 
 on:
   schedule:
-    # Monday 06:17 in Asia/Taipei
-    - cron: '17 22 * * 0'
+    # 閱讀心得
+    - cron: '17 6 25 4 *'
+      timezone: Asia/Taipei
+    - cron: '17 6 15 11 *'
+      timezone: Asia/Taipei
+    # 小論文
+    - cron: '17 6 30 4 *'
+      timezone: Asia/Taipei
+    - cron: '17 6 25 11 *'
+      timezone: Asia/Taipei
+    # 維護排程，不抓取作品
+    - cron: '37 6 1 * *'
+      timezone: Asia/Taipei
   workflow_dispatch:
+    inputs:
+      kind:
+        description: '手動執行項目（check 僅測試，不抓取作品）'
+        type: choice
+        required: true
+        default: check
+        options:
+          - check
+          - reading
+          - essay
 
 concurrency:
   group: shs-awards-sync
   cancel-in-progress: false
 
-permissions:
-  contents: write
-  pages: write
+permissions: {}
 
 jobs:
+  maintain-schedule:
+    # Public repositories may have long inactive periods between contests.
+    if: github.event.schedule == '37 6 1 * *'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Keep this workflow enabled between award dates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/update-essays.yml/enable"
+
   update:
-    if: github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/master' && github.event.schedule != '37 6 1 * *'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    permissions:
+      contents: write
+      pages: write
     env:
       TZ: Asia/Taipei
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
+      - name: Select award list from the scheduled event
+        id: select
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          MANUAL_KIND: ${{ inputs.kind }}
+        run: |
+          case "$SCHEDULE" in
+            '17 6 25 4 *'|'17 6 15 11 *') kind=reading ;;
+            '17 6 30 4 *'|'17 6 25 11 *') kind=essay ;;
+            '') kind="$MANUAL_KIND" ;;
+            *) exit 1 ;;
+          esac
+          case "$kind" in
+            reading|essay|check) echo "kind=$kind" >> "$GITHUB_OUTPUT" ;;
+            *) exit 1 ;;
+          esac
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
@@ -35,19 +85,31 @@ jobs:
         run: |
           python -m unittest discover
           node --test tests/works.test.js
-      - name: Check official results and fill missing reading texts
-        run: python update_awards.py
+      - name: Check selected official results
+        if: steps.select.outputs.kind != 'check'
+        env:
+          KIND: ${{ steps.select.outputs.kind }}
+        run: python update_awards.py --kind "$KIND"
       - name: Publish verified data
+        if: steps.select.outputs.kind != 'check'
+        env:
+          KIND: ${{ steps.select.outputs.kind }}
         run: |
-          git add -- essays_data.json reading_data.json reading_content/*.json sync-status.json shs_essays_complete.xlsx shs_reading_complete.xlsx
+          case "$KIND" in
+            essay) git add -- essays_data.json shs_essays_complete.xlsx ;;
+            reading) git add -- reading_data.json reading_content/*.json shs_reading_complete.xlsx ;;
+            *) exit 1 ;;
+          esac
+          git add -- sync-status.json
           if ! git diff --cached --quiet; then
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git config user.name 'github-actions[bot]'
-            git commit -m "Sync SHS awards $(date +%F)"
+            git commit -m "Sync SHS $KIND awards $(date +%F)"
             git push origin HEAD:master
           fi
           cat sync-status.json >> "$GITHUB_STEP_SUMMARY"
       - name: Build GitHub Pages and verify the published revision
+        if: steps.select.outputs.kind != 'check'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

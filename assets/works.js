@@ -132,8 +132,10 @@
       const checked = document.getElementById('checked-on');
       fetch('sync-status.json').then(response => response.ok ? response.json() : null).then(status => {
         const total = config.type === 'essay' ? status?.essays : status?.reading;
-        if (!checked || total !== works.length || !status.checked_on) return;
-        checked.textContent = `最近核對 ${status.checked_on} · 每週一更新`;
+        const date = status?.[`${config.type}_checked_on`] || status?.checked_on;
+        if (!checked || total !== works.length || !date) return;
+        const dates = config.type === 'essay' ? '4/30、11/25' : '4/25、11/15';
+        checked.textContent = `最近核對 ${date} · 每年 ${dates} 更新`;
         checked.hidden = false;
       }).catch(() => { /* The works remain usable without a check date. */ });
     }).catch(error => {

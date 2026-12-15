@@ -1,5 +1,6 @@
-"""Refresh the two SHS special-award lists and publish only a complete snapshot."""
+"""Refresh selected SHS award lists and publish only a complete snapshot."""
 
+import argparse
 import asyncio
 import filecmp
 import json
@@ -52,37 +53,40 @@ async def download_content(works, output):
     return await ReadingContentCrawler(output_dir=output, concurrency=3).sync(works)
 
 
-async def sync(root, source, download=download_content):
-    def read(filename, key):
-        return json.loads((root / filename).read_text(encoding="utf-8"))[key]
-
-    old_essays = read("essays_data.json", "essays")
-    old_works = read("reading_data.json", "works")
-    essays = refresh(source, "essay", old_essays)
-    works = refresh(source, "reading", [row.copy() for row in old_works])
+async def sync(root, source, download=download_content, *, kind="both"):
+    if kind not in ("essay", "reading", "both"):
+        raise ValueError(f"未知作品種類 {kind}")
+    status_path = root / "sync-status.json"
+    status = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else {}
+    today = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
 
     with TemporaryDirectory(dir=root) as tmp:
         stage = Path(tmp)
-        content = stage / "reading_content"
-        if (root / "reading_content").exists():
-            shutil.copytree(root / "reading_content", content)
-        full_count = await download(works, content)
-        recent = ReadingContentCrawler.recent_periods(works)
-        if any(not w.get("content_available") for w in works if w["competition_period"] in recent):
-            raise RuntimeError("近期閱讀心得全文尚未下載完成")
-        if essays != old_essays:
-            crawler = SHSCrawlerFull()
-            crawler.save_to_json(essays, stage / "essays_data.json")
-            crawler.save_to_excel(essays, stage / "shs_essays_complete.xlsx")
-        if works != old_works:
-            crawler = SHSReadingCrawler()
-            crawler.save_to_json(works, stage / "reading_data.json")
-            crawler.save_to_excel(works, stage / "shs_reading_complete.xlsx")
+        if kind in ("essay", "both"):
+            old_essays = json.loads((root / "essays_data.json").read_text(encoding="utf-8"))["essays"]
+            essays = refresh(source, "essay", old_essays)
+            if essays != old_essays:
+                crawler = SHSCrawlerFull()
+                crawler.save_to_json(essays, stage / "essays_data.json")
+                crawler.save_to_excel(essays, stage / "shs_essays_complete.xlsx")
+            status.update(essay_checked_on=today, essays=len(essays))
 
-        status = {
-            "checked_on": datetime.now(timezone(timedelta(hours=8))).date().isoformat(),
-            "essays": len(essays), "reading": len(works), "full_texts": full_count,
-        }
+        if kind in ("reading", "both"):
+            old_works = json.loads((root / "reading_data.json").read_text(encoding="utf-8"))["works"]
+            works = refresh(source, "reading", [row.copy() for row in old_works])
+            content = stage / "reading_content"
+            if (root / "reading_content").exists():
+                shutil.copytree(root / "reading_content", content)
+            full_count = await download(works, content)
+            recent = ReadingContentCrawler.recent_periods(works)
+            if any(not w.get("content_available") for w in works if w["competition_period"] in recent):
+                raise RuntimeError("近期閱讀心得全文尚未下載完成")
+            if works != old_works:
+                crawler = SHSReadingCrawler()
+                crawler.save_to_json(works, stage / "reading_data.json")
+                crawler.save_to_excel(works, stage / "shs_reading_complete.xlsx")
+            status.update(reading_checked_on=today, reading=len(works), full_texts=full_count)
+
         (stage / "sync-status.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
         for path in stage.rglob("*"):
             if not path.is_file():
@@ -92,12 +96,15 @@ async def sync(root, source, download=download_content):
                 continue
             target.parent.mkdir(exist_ok=True)
             path.replace(target)
-    print(f"小論文 {len(essays)} 篇，閱讀心得 {len(works)} 篇，其中 {full_count} 篇可閱讀全文")
+    print(f"完成核對 {kind}，{status}")
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--kind", choices=("essay", "reading", "both"), default="both")
+    args = parser.parse_args()
     client = AwardsSource()
     try:
-        asyncio.run(sync(Path(__file__).resolve().parent, client))
+        asyncio.run(sync(Path(__file__).resolve().parent, client, kind=args.kind))
     finally:
         client.session.close()
