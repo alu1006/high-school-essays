@@ -1,3 +1,4 @@
+import json
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
@@ -12,9 +13,11 @@ class PageParser(HTMLParser):
         self.styles = []
         self.current = []
         self.status = []
+        self.ids = set()
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if "id" in attrs: self.ids.add(attrs["id"])
         if tag == "body": self.body = attrs
         if tag == "a":
             self.links.append(attrs.get("href"))
@@ -25,12 +28,29 @@ class PageParser(HTMLParser):
 
 
 class AwardPagesTest(unittest.TestCase):
-    def test_every_award_page_links_back_to_the_tool_directory(self):
-        for filename in ("index.html", "reading.html", "reading-detail.html"):
+    def test_every_page_links_to_the_tool_directory_and_all_tabs(self):
+        for filename in ("index.html", "reading.html", "reading-detail.html", "writing.html"):
             with self.subTest(page=filename):
                 parser = PageParser()
                 parser.feed(Path(filename).read_text(encoding="utf-8"))
                 self.assertIn("https://codinglu.tw/resources#high-school-essays", parser.links)
+                self.assertTrue({"index.html", "reading.html", "writing.html"} <= set(parser.links))
+                self.assertEqual(parser.current, ["reading.html" if filename == "reading-detail.html" else filename])
+
+    def test_guide_sources_and_award_examples(self):
+        parser = PageParser()
+        parser.feed(Path("writing.html").read_text(encoding="utf-8"))
+        self.assertIn("#mistakes", parser.links)
+        for link in parser.links:
+            if link.startswith("#"):
+                self.assertIn(link[1:], parser.ids)
+        for source in ("21", "23", "13"):
+            self.assertIn("https://www.shs.edu.tw/Customer/Information/DownloadLinkFile/" + source, parser.links)
+        works = json.loads(Path("essays_data.json").read_text(encoding="utf-8"))["essays"]
+        winners = {work["pdf_link"] for work in works if work["ranking"] == "特優"}
+        examples = {link.split("#")[0] for link in parser.links if "/ShowWorkEssay?" in link}
+        self.assertGreaterEqual(len(examples), 3)
+        self.assertFalse(examples - winners)
 
     def assert_page(self, filename, data_source, work_type, current_href, other_href):
         parser = PageParser()

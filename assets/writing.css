@@ -1,0 +1,170 @@
+/* Writing guide */
+:root {
+  --guide-header: 94px;
+  --teal: #087058;
+  --text: #34435c;
+}
+.guide-width { width: min(1132px, 100% - 48px); margin-inline: auto; }
+.guide-intro { background: linear-gradient(114deg, #fff 38%, #e9f2ff); border-bottom: 1px solid var(--line); }
+.guide-intro .guide-width { display: flex; align-items: center; justify-content: space-between; padding-block: 23px; gap: 16px; }
+.edition { color: var(--teal); font-size: .88rem; font-weight: 600; }
+.edition span { margin-left: 12px; border-left: 1px solid #b3c6cf; padding-left: 12px; }
+.guide-intro h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.3; margin: 12px 0; letter-spacing: .02em; }
+.guide-intro h1 span { color: var(--blue); }
+.guide-intro p { color: #52647e; margin: 0; line-height: 1.8; }
+.guide-intro img { max-width: 30%; height: auto; margin-right: 4%; }
+
+.guide-layout {
+  display: grid; grid-template-columns: 268px minmax(0,1fr);
+  align-items: start; gap: 28px; padding-block: 32px;
+}
+.guide-layout a { color: var(--blue-dark); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+.guide-layout a:hover { color: #063f9e; text-decoration: underline; }
+.guide-layout :is(section, #sources) { scroll-margin-top: var(--guide-header); }
+.chapters, .downloads, .chapters-body section {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 3px 10px #23345705;
+}
+aside { position: sticky; top: var(--guide-header); }
+aside h2 { margin: 0; font-size: 1rem; }
+.chapters { padding: 18px 12px 12px; }
+.chapters h2 { margin: 0 12px 10px; }
+.chapters h2 a { display: none; }
+.chapters > a {
+  display: flex; gap: 14px; color: var(--text); align-items: baseline; text-decoration: none;
+  font-size: .96rem; font-weight: 600; padding: 10px 12px; border-radius: 8px;
+}
+.chapters > a span { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.chapters > a:hover, .chapters > a[aria-current] { background: #eaf2ff; text-decoration: none; }
+.chapters > a[aria-current], .chapters > a[aria-current] span { color: var(--blue-dark); }
+.downloads { padding: 18px 22px 8px; margin-top: 18px; }
+.downloads h2 { padding-bottom: 6px; }
+.downloads h2 span { font-size: .78rem; color: var(--muted); margin-left: 4px; }
+.downloads a {
+  display: block; font-size: .92rem; font-weight: 600; padding: 13px 18px 13px 0;
+  text-decoration: none; position: relative;
+}
+.downloads a + a { border-top: 1px solid var(--line); }
+.downloads small, .annotations small { display: block; color: #57667d; font-weight: 400; font-size: .8rem; margin-top: 4px; }
+.downloads a::after, .source-link::before { content: "↓"; font-weight: 800; }
+.downloads a::after { position: absolute; right: 0; top: 14px; }
+.source-link::before { margin-right: 8px; }
+@media (max-height: 790px) and (min-width: 941px) {
+  aside { max-height: calc(100vh - var(--guide-header) - 10px); overflow-y: auto; }
+}
+
+.chapters-body { color: var(--text); line-height: 1.85; overflow-wrap: anywhere; }
+.chapters-body section { padding: 32px 38px; margin-bottom: 24px; }
+.chapters-body h2, .chapters-body h3 { color: var(--ink); line-height: 1.5; }
+.chapters-body h2 { margin: 0; font-size: 1.65rem; }
+.chapters-body h2 span { font-size: .94em; color: var(--blue); margin-right: 14px; font-variant-numeric: tabular-nums; }
+.lead { color: #54647d; margin: 8px 0 20px; }
+.chapters-body h3 {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline;
+  font-size: 1.22rem; margin: 26px 0 10px; font-weight: 800;
+}
+#structure > h3 { padding-top: 23px; border-top: 1px solid var(--line); }
+.chapters-body h3 a { font-size: .86rem; margin-left: auto; white-space: nowrap; text-decoration: none; font-weight: 600; }
+.chapters-body :is(.paper-link, h3 a)::after { content: " ↗"; display: inline-block; margin-left: 3px; }
+.chapters-body ul { margin: 10px 0 16px; padding-left: 1.3em; }
+.chapters-body li + li { margin-top: 8px; }
+.chapters-body li::marker { color: var(--blue); }
+.chapters-body li b { color: var(--blue-dark); margin-right: .7em; font-weight: 600; }
+.chapters-body section > :last-child { margin-bottom: 0; }
+.paper { background: #edf4ff; border-radius: 12px; padding: 20px 24px; }
+.award { color: var(--blue-dark); font-size: .85rem; font-weight: 600; }
+.award::before { content: "★"; color: #b56b00; margin-right: 8px; }
+.paper h3 { font-size: 1.35rem; margin: 5px 0 8px; }
+.paper-link { font-size: .95rem; font-weight: 600; }
+.byline, .subnote, .chart small { font-size: .87rem; color: #56667e; }
+.byline { margin-top: 5px; }
+.practice, .notice { margin: 18px 0; padding: 14px 18px; border-left: 3px solid var(--green); background: #effaf6; font-size: .96rem; }
+.practice strong { color: var(--teal); }
+.notice { color: #744019; background: #fff7e7; border-color: #eaab40; }
+.chart { margin: 18px 0; padding: 18px 22px; background: #f6f8fc; border-radius: 10px; }
+.chart figcaption { font-weight: 600; color: var(--ink); margin-bottom: 10px; }
+.chart div { display: grid; grid-template-columns: 6em 1fr 3em; align-items: center; gap: 8px; margin: 6px 0; font-size: .95rem; }
+.chart div span { background: #e2eaf6; border-radius: 4px; overflow: hidden; }
+.chart i { display: block; background: var(--blue); height: 12px; }
+.chart strong { text-align: right; font-variant-numeric: tabular-nums; color: var(--blue-dark); }
+.chart small { display: block; margin-top: 10px; }
+
+.chapters-body dl { display: grid; grid-template-columns: max-content 1fr; margin: 12px 0 20px; }
+.chapters-body dt { padding-right: 22px; font-weight: 600; color: var(--blue-dark); }
+.chapters-body dd { margin: 0; }
+.annotations strong { display: block; color: var(--ink); }
+.chapters-body :is(.annotations, .deductions) > * { padding-block: 15px; border-top: 1px solid var(--line); }
+.pair { border-radius: 10px; background: #f6f8fc; padding: 16px 20px; row-gap: 10px; }
+.source-link, .back { font-size: .94rem; font-weight: 600; }
+.progress-row:not([hidden]) { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
+.progress-row output { color: var(--teal); font-weight: 600; font-size: .95rem; }
+.progress-row progress { flex: 1; width: 0; height: 14px; accent-color: var(--teal); }
+.progress-row button {
+  background: white; border-radius: 8px; border: 1px solid #c3cede; padding: 7px 12px;
+  color: var(--blue-dark); font: inherit; font-size: .88rem; cursor: pointer;
+}
+.progress-row button:hover { background: #eff5ff; }
+#checklist label { border-top: 1px solid var(--line); padding-block: 12px; display: flex; gap: 12px; cursor: pointer; }
+#checklist input { width: 20px; height: 20px; margin: 5px 0 0; flex-shrink: 0; accent-color: var(--teal); cursor: pointer; }
+#checklist label:has(:checked) { color: var(--teal); }
+#mistakes details { border-top: 1px solid var(--line); }
+#mistakes summary { padding: 17px 30px 17px 0; position: relative; font-weight: 600; cursor: pointer; list-style: none; }
+#mistakes summary::-webkit-details-marker { display: none; }
+#mistakes summary::after { content: "+"; position: absolute; right: 4px; top: 21px; font-size: 1.3rem; color: var(--blue); }
+#mistakes details[open] summary::after { content: "−"; }
+#mistakes summary span { display: block; color: var(--blue-dark); font-size: .86rem; }
+#mistakes summary:hover { color: var(--blue-dark); }
+#mistakes summary:focus-visible { outline: 3px solid #f7b84b; }
+#mistakes p:not(.lead) { margin: 0; padding: 12px 16px; background: #f6f8fc; }
+#mistakes details p:last-child { background: #effaf6; margin-bottom: 18px; }
+#mistakes details p:last-child strong { color: var(--teal); }
+.guide-layout :is(#contents, .chart, .paper) { scroll-margin-top: var(--guide-header); }
+.guide-layout .to-contents { display: none; }
+@media(max-width: 940px) {
+  :root { --guide-header: 146px; }
+  .guide-width { width: calc(100% - 28px); }
+  .guide-layout { grid-template-columns: minmax(0,1fr); gap: 16px; padding-top: 16px; }
+  aside { display: contents; }
+  .chapters { display: grid; grid-template-columns: repeat(3, 1fr); padding: 12px; }
+  .chapters h2 { grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between; margin: 2px 8px 8px; }
+  .chapters h2 a { display: inline-block; font-size: .84rem; font-weight: 600; }
+  .chapters > a { gap: 8px; padding-inline: 8px; }
+  .guide-layout .to-contents:not([hidden]) {
+    display: block; position: fixed; right: 14px; bottom: 20px; background: #fff; padding: 9px 14px;
+    box-shadow: 0 2px 8px #23345724; border: 1px solid var(--line); border-radius: 24px; font-size: .9rem;
+    text-decoration: none; font-weight: 600; z-index: 2;
+  }
+  .downloads { order: 3; margin-top: 0; }
+  .guide-intro img { margin-right: 0; }
+  .chapters-body section { padding: 24px; }
+}
+@media(max-width: 620px) {
+  .guide-intro .guide-width { padding-block: 26px; }
+  .guide-intro img, .edition span { display: none; }
+  .guide-intro h1 { margin: 8px 0; }
+  .guide-intro p { font-size: .94rem; }
+  .chapters { grid-template-columns: repeat(2,1fr); padding: 10px; }
+  .chapters > a { font-size: .9rem; padding: 10px 6px; }
+  .chapters-body section { padding: 20px 16px; margin-bottom: 16px; }
+  .chapters-body h2 { font-size: 1.32rem; }
+  .chapters-body h2 span { margin-right: 9px; }
+  .chapters-body h3 { font-size: 1.12rem; }
+  .chapters-body h3 a { margin: 0; }
+  .paper, .chart, .practice, .notice, .pair { padding: 14px; }
+  .chart div { font-size: .85rem; }
+  .chapters-body :is(.annotations, .deductions) { display: block; }
+  .chapters-body :is(.annotations, .deductions) dt { padding-bottom: 4px; }
+  .chapters-body :is(.annotations, .deductions) dd { border: 0; padding-top: 0; }
+  .annotations small { display: inline; margin-left: 10px; }
+  .pair dt { padding-right: 10px; }
+}
+@media(max-width: 360px) {
+  .chapters > a span { display: none; }
+}
+@media print {
+  .site-header, .guide-intro img, aside, .progress-row:not([hidden]), .back { display: none; }
+  .guide-layout, .chapters-body section { display: block; padding: 0; border: none; width: 100%; box-shadow: none; }
+  .paper, .chart, .pair, li, #checklist label { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .chapters-body { font-size: 11pt; }
+}

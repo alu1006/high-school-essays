@@ -3,8 +3,16 @@
 .tools-link:hover { text-decoration:underline; }
 .results-header { display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:6px 16px; }
 #checked-on { font-size:.85rem; }
+@media(max-width:940px) {
+  .nav-shell { flex-wrap:wrap; gap:12px; }
+  .work-type-nav { width:100%; order:3; }
+  .work-type-nav a { flex:auto; text-align:center; }
+}
+@media(max-width:520px) {
+  .work-type-nav { gap:2px; padding:3px; }
+  .work-type-nav a { padding:10px 2px; font-size:clamp(12px,3.72vw,16px); }
+}
 @media(max-width:420px) {
   .nav-shell { gap:8px; }
   .tools-link { font-size:.8rem; }
-  .work-type-nav a { flex:1; text-align:center; font-size:.9rem; padding:9px 5px; }
 }
