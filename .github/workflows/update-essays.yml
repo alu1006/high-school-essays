@@ -51,20 +51,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # GitHub Pages uses a branch source. Bot pushes need an explicit build.
+          # Give branch publishing time to start before requesting a fallback build.
           endpoint="repos/$GITHUB_REPOSITORY/pages/builds"
           target=$(git rev-parse HEAD)
-          if [[ "$(gh api "$endpoint/latest" --jq '.commit + " " + .status')" != "$target built" ]]; then
-            gh api --method POST "$endpoint" --silent
-          fi
+          requested=false
           for attempt in {1..40}; do
             build=$(gh api "$endpoint/latest" --jq '.commit + " " + .status')
             if [[ "$build" == "$target built" ]]; then
-              curl --fail --silent --show-error --retry 3 "https://high-school-essays.codinglu.tw/sync-status.json?v=$target" | diff - sync-status.json
-              exit 0
-            fi
-            if [[ "$build" == "$target errored" ]]; then
-              break
+              if curl --fail --silent --show-error "https://high-school-essays.codinglu.tw/sync-status.json?v=$target" | diff - sync-status.json; then
+                exit 0
+              fi
+            elif [[ "$requested" == false && "$attempt" -ge 3 && "$build" != "$target building" && "$build" != "$target queued" ]]; then
+              gh api --method POST "$endpoint" --silent
+              requested=true
             fi
             sleep 10
           done

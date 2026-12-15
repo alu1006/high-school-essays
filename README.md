@@ -28,8 +28,8 @@
 [GitHub Actions](https://github.com/alu1006/high-school-essays/actions/workflows/update-essays.yml) 預定每週一台灣時間 06:17 執行，也能從 master 手動執行 Run workflow。排程在雲端運作，無需開啟個人電腦。
 
 1. 從[小論文](https://www.shs.edu.tw/Customer/Winning/EssayIndex)與[閱讀心得](https://www.shs.edu.tw/Customer/Winning/OverIndex)取得官方梯次。查詢小論文各期的所有分頁，依分區查詢閱讀心得新梯次、缺少的梯次及原有最新三期。
-2. 僅收錄特優。已列出但尚無得獎作品的新梯次會留待下次查詢。清單有重複編號、分頁不完整、單期原有編號消失超過 5% 或近期全文下載失敗時，停止發布，保留線上版本。
-3. 自動更新有異動的 JSON 與 Excel，成功後記錄核對日期至 sync-status.json。機器人提交後另行要求 GitHub Pages 建置，核對部署版本和線上狀態檔。
+2. 僅收錄特優。已列出但尚無得獎作品的新梯次會留待下次查詢。清單有重複編號、分頁不完整、閱讀心得原有分區整區缺漏、單期原有編號消失超過 5% 或近期全文下載失敗時，停止發布，保留線上版本。
+3. 自動更新有異動的 JSON 與 Excel，成功後記錄核對日期至 sync-status.json。提交後等待 GitHub Pages 建置，必要時補送建置要求，再核對部署版本和線上狀態檔。
 
 在本機使用 Python 3.11 安裝 requirements.txt 後執行 `python update_awards.py`。此流程使用 HTTP 查詢，不需安裝 Chromium。若排程失敗，可從上方工作流程開啟紀錄查看原因，修正後重新執行。
 
@@ -37,10 +37,9 @@
 
 ### 🕷️ 爬蟲系統特色
 - **全自動化**: 依中學生網站的梯次清單發現新資料
-- **動態鍵值**: 自動提取PDF檢視的動態key
+- **PDF連結**: 保留學校代碼的前置零，使用官方作品編號建立連結
 - **錯誤處理**: 完整的錯誤處理與重試機制
 - **資料驗證**: 自動驗證資料完整性
-- **反偵測**: 模擬真實瀏覽器行為避免封鎖
 
 ### 🌐 網站功能
 - **智慧搜索**: 支援作品標題、作者、學校、指導老師搜索
@@ -53,7 +52,7 @@
 ## 🚀 快速開始
 
 ### 環境需求
-- Python 3.8+
+- Python 3.11（與雲端環境一致）
 - Node.js (用於本地開發)
 - Git
 
@@ -68,7 +67,6 @@
 2. **安裝Python依賴**
    ```bash
    pip install -r requirements.txt
-   playwright install chromium
    ```
 
 3. **跑測試**
@@ -133,8 +131,8 @@
 ## 🛠️ 技術架構
 
 ### 後端爬蟲
-- **語言**: Python 3.8+
-- **框架**: Playwright (瀏覽器自動化)
+- **語言**: Python 3.11
+- **資料擷取**: requests、BeautifulSoup、Playwright APIRequestContext
 - **資料處理**: Pandas, OpenPyXL
 - **格式轉換**: JSON輸出
 

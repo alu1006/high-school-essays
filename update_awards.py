@@ -34,6 +34,11 @@ def refresh(source, kind, existing):
         # should change only slightly, even if other winners were added later.
         if len(old - new) > len(old) * 0.05:
             raise RuntimeError(f"{kind} {period} 原有 {len(old)} 篇中有 {len(old - new)} 篇消失，停止更新")
+        if kind == "reading" and old:
+            # A small area returning zero can slip under the period-wide threshold.
+            missing = {w["region"] for w in groups[period]} - {w["region"] for w in rows}
+            if missing:
+                raise RuntimeError(f"{period} 原有分區缺少資料，停止更新：{'、'.join(sorted(missing))}")
         if rows:
             groups[period] = rows
         print(f"{kind} {period} 共有 {len(rows)} 篇，新增 {len(new - old)} 篇，移除 {len(old - new)} 篇")

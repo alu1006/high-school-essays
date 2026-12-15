@@ -9,7 +9,7 @@ from update_awards import refresh, sync
 
 def work(number, period="1150310"):
     return {"id": str(number), "competition_period": period, "ranking": "特優",
-            "title": "作品 " + str(number), "category": "資訊類"}
+            "title": "作品 " + str(number), "category": "資訊類", "region": "新北"}
 
 
 class RefreshTest(unittest.TestCase):
@@ -40,6 +40,14 @@ class RefreshTest(unittest.TestCase):
         source.fetch_period.return_value = old[1:] + [work(102)]
         result = refresh(source, "essay", old + [work(103, "1020310")])
         self.assertEqual(result, old[1:] + [work(102), work(103, "1020310")])
+
+    def test_one_empty_area_cannot_remove_a_small_region(self):
+        source = Mock()
+        source.periods.return_value = ["1150310"]
+        old = [dict(work(i), region="新北") for i in range(100)]
+        source.fetch_period.return_value = old
+        with self.assertRaisesRegex(RuntimeError, "嘉義"):
+            refresh(source, "reading", old + [dict(work(101), region="嘉義")])
 
 
 class SyncTest(unittest.IsolatedAsyncioTestCase):
