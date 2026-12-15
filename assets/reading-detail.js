@@ -40,5 +40,10 @@
     });
     status.hidden = true;
     article.hidden = false;
+    // Deep links from the guide arrive before the asynchronous text does.
+    const part = location.hash.slice(1);
+    if (sections.some(([id]) => id === part)) {
+      document.getElementById(part).scrollIntoView({ block: 'start' });
+    }
   }).catch(() => fail('目前無法載入這篇作品，請返回列表後再試一次。'));
 })();

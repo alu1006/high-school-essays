@@ -1,5 +1,6 @@
 import json
 import unittest
+from urllib.parse import parse_qs, urlsplit
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -29,13 +30,35 @@ class PageParser(HTMLParser):
 
 class AwardPagesTest(unittest.TestCase):
     def test_every_page_links_to_the_tool_directory_and_all_tabs(self):
-        for filename in ("index.html", "reading.html", "reading-detail.html", "writing.html"):
+        for filename in ("index.html", "reading.html", "reading-detail.html", "writing.html", "reading-guide.html"):
             with self.subTest(page=filename):
                 parser = PageParser()
                 parser.feed(Path(filename).read_text(encoding="utf-8"))
                 self.assertIn("https://codinglu.tw/resources#high-school-essays", parser.links)
-                self.assertTrue({"index.html", "reading.html", "writing.html"} <= set(parser.links))
+                self.assertTrue({"index.html", "reading.html", "writing.html", "reading-guide.html"} <= set(parser.links))
                 self.assertEqual(parser.current, ["reading.html" if filename == "reading-detail.html" else filename])
+
+    def test_reading_guide_links_to_all_four_parts_of_actual_winners(self):
+        parser = PageParser()
+        parser.feed(Path("reading-guide.html").read_text(encoding="utf-8"))
+        self.assertIn("#mistakes", parser.links)
+        self.assertIn("https://www.shs.edu.tw/Customer/Information/DownloadMessageFile/641", parser.links)
+        winners = json.loads(Path("reading_data.json").read_text(encoding="utf-8"))["works"]
+        ids = {(w["competition_period"], w["id"]) for w in winners if w["ranking"] == "特優"}
+        sections = {}
+        for href in parser.links:
+            url = urlsplit(href)
+            if url.path != "reading-detail.html": continue
+            query = parse_qs(url.query)
+            key = (query["period"][0], query["id"][0])
+            self.assertIn(key, ids)
+            sections.setdefault(key, set()).add(url.fragment)
+        self.assertGreaterEqual(len(sections), 3)
+        for (period, work_id), links in sections.items():
+            self.assertEqual(links, {"book-info", "abstract", "content", "discussion"})
+            content = json.loads(Path(f"reading_content/{period}.json").read_text(encoding="utf-8"))
+            work = content["works"][work_id]
+            self.assertTrue(all(work[name] for name in ("book_info", "abstract", "content", "discussion")))
 
     def test_guide_sources_and_award_examples(self):
         parser = PageParser()

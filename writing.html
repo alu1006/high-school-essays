@@ -10,14 +10,16 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/writing.css">
+  <script src="assets/guide-practice.js" defer></script>
   <script src="assets/writing.js" defer></script>
 </head>
-<body>
+<body data-guide="essay">
 <header class="site-header"><div class="nav-shell">
   <a class="brand" href="index.html"><span class="brand-mark"><i class="fas fa-graduation-cap"></i></span>高中得獎作品集</a>
   <nav class="work-type-nav" aria-label="主要導覽">
     <a href="index.html">小論文得獎作品</a><a href="reading.html">閱讀心得得獎作品</a>
     <a href="writing.html" aria-current="page">小論文寫作指南</a>
+    <a href="reading-guide.html">閱讀心得寫作指南</a>
   </nav>
   <a class="tools-link" href="https://codinglu.tw/resources#high-school-essays"><i class="fas fa-arrow-left" aria-hidden="true"></i> CodingLu 工具</a>
 </div></header>
@@ -35,6 +37,7 @@
   <aside>
     <nav class="chapters" id="contents" aria-label="寫作指南目錄">
       <h2>本頁目錄<a href="#sources">3 份原始文件 ↓</a></h2>
+      <a href="#practice"><span>✎</span>章節 Prompt 與筆記</a>
       <a href="#structure"><span>01</span>六大段落</a>
       <a href="#examples"><span>02</span>跨類別特優範例</a>
       <a href="#notes"><span>03</span>註解練習</a>
@@ -51,6 +54,22 @@
     </div>
   </aside>
   <div class="chapters-body">
+    <section id="practice" hidden>
+      <div class="workbench-header">
+        <h2>逐章練習與 Prompt</h2>
+        <span id="reviewed-count"></span>
+      </div>
+      <p class="lead">選一章，先用「寫前提問」釐清方向，再用「寫後檢查」找出缺漏。Prompt 只用來提問，請勿用 AI 生成、翻譯或改寫參賽內容。</p>
+      <div id="jump-chapters"></div>
+      <div class="account-line">
+        <span id="account-status" role="status">正在確認 CodingLu 登入狀態…</span>
+        <a id="account" href="https://codinglu.tw/account" target="_blank" rel="noopener noreferrer">登入 CodingLu ↗</a>
+        <button type="button" id="import-guest" hidden>匯入本機進度</button>
+        <button type="button" id="retry" hidden>重新連線</button>
+        <button type="button" id="download-notes">下載筆記</button>
+      </div>
+      <small>訪客進度存在這個瀏覽器，使用共用電腦請留意。登入後，章節筆記和勾選進度會自動存到個人帳號。</small>
+    </section>
     <section id="structure">
       <h2><span>01</span>六大段落怎麼寫？</h2>
       <p class="lead">按比賽規定的順序，跟著同一篇特優作品，從提出問題讀到核對文獻。</p>
@@ -223,7 +242,7 @@
 
     <section id="check">
       <h2><span>06</span>投稿前檢查</h2>
-      <p class="lead">打開準備上傳的檔案，逐項勾選。進度只保存在這台裝置的瀏覽器。</p>
+      <p class="lead">打開準備上傳的檔案，逐項勾選。<a href="#practice">管理筆記</a>　<small class="note-status"></small></p>
       <form id="checklist">
         <div class="progress-row" hidden>
           <output aria-live="polite"></output>

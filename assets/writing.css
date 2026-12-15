@@ -49,7 +49,7 @@ aside h2 { margin: 0; font-size: 1rem; }
 .downloads a::after, .source-link::before { content: "↓"; font-weight: 800; }
 .downloads a::after { position: absolute; right: 0; top: 14px; }
 .source-link::before { margin-right: 8px; }
-@media (max-height: 790px) and (min-width: 941px) {
+@media (min-width: 941px) {
   aside { max-height: calc(100vh - var(--guide-header) - 10px); overflow-y: auto; }
 }
 
@@ -120,6 +120,9 @@ aside h2 { margin: 0; font-size: 1rem; }
 #mistakes details p:last-child strong { color: var(--teal); }
 .guide-layout :is(#contents, .chart, .paper) { scroll-margin-top: var(--guide-header); }
 .guide-layout .to-contents { display: none; }
+@media(max-width: 1040px) {
+  :root { --guide-header: 150px; }
+}
 @media(max-width: 940px) {
   :root { --guide-header: 146px; }
   .guide-width { width: calc(100% - 28px); }
@@ -138,7 +141,8 @@ aside h2 { margin: 0; font-size: 1rem; }
   .guide-intro img { margin-right: 0; }
   .chapters-body section { padding: 24px; }
 }
-@media(max-width: 620px) {
+@media(max-width: 640px) {
+  :root { --guide-header: 172px; }
   .guide-intro .guide-width { padding-block: 26px; }
   .guide-intro img, .edition span { display: none; }
   .guide-intro h1 { margin: 8px 0; }
@@ -161,7 +165,65 @@ aside h2 { margin: 0; font-size: 1rem; }
 @media(max-width: 360px) {
   .chapters > a span { display: none; }
 }
+/* Chapter practice and private notes */
+#practice { padding-block: 24px; }
+.workbench-header, .chapter-label, .note-toolbar, .account-line, .prompt-actions {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px;
+}
+.chapter-label, .workbench-header, .note-toolbar { justify-content: space-between; }
+#practice h2 { font-size: 1.4rem; }
+#reviewed-count { color: var(--teal); font-size: .95rem; font-weight: 600; }
+#jump-chapters { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+[data-guide=reading] #jump-chapters { grid-template-columns: repeat(4, minmax(0,1fr)); }
+#jump-chapters a {
+  color: var(--blue-dark); background: #edf4ff; padding: 10px 13px; font-size: .95rem;
+  border-radius: 9px; text-decoration: none; font-weight: 600;
+}
+#jump-chapters a:hover { background: #dceaff; }
+#jump-chapters a.reviewed { background: #e6f8f2; color: var(--teal); }
+#jump-chapters .reviewed::after { content: " ✓"; }
+.account-line { margin: 16px 0 4px; padding-top: 12px; border-top: 1px solid var(--line); font-size: .9rem; }
+#account-status { margin-right: auto; font-weight: 600; }
+#practice small, .chapter-notes small { color: #54647d; display: block; font-size: .82rem; line-height: 1.65; }
+.account-line button { color: var(--blue-dark); font: inherit; background: none; border: 0; cursor: pointer; padding: 4px; }
+.account-line button:hover { text-decoration: underline; }
+.chapter-notes {
+  scroll-margin-top: var(--guide-header); border: 1px solid #c9d9f0; border-radius: 12px;
+  background: #f7faff; margin: 20px 0; padding: 20px;
+}
+.chapter-label { font-size: 1.05rem; font-weight: 800; color: var(--blue-dark); margin-bottom: 10px; }
+.chapter-label a { font-size: .87rem; font-weight: 600; }
+.prompt-actions { gap: 6px; }
+.prompt-actions button { cursor: pointer; font: inherit; border: 1px solid #bfd2ef; background: white; color: var(--blue-dark); font-size: .9rem; font-weight: 600; padding: 7px 14px; border-radius: 8px; }
+.prompt-actions button[aria-pressed=true] { color: white; border-color: var(--blue); background: var(--blue); }
+.prompt-actions button:hover { border-color: var(--blue-dark); }
+.prompt-actions .copy-prompt { margin-left: auto; color: var(--teal); border-color: #9fcdbb; }
+.prompt-text { white-space: pre-line; margin: 12px 0 6px; user-select: all; line-height: 1.8; font-size: .95rem; }
+.prompt-tools { padding-bottom: 16px; margin: 14px 0; border-bottom: 1px solid #d7e2f4; }
+.chapter-notes > label { font-weight: 600; }
+.chapter-notes textarea {
+  display: block; width: 100%; padding: 12px; margin-block: 8px 12px; border: 1px solid #b6c7df; border-radius: 8px;
+  resize: vertical; font: inherit; line-height: 1.65; color: var(--ink); background: white;
+}
+.chapter-notes textarea:focus-visible { outline: 2px solid var(--blue); }
+.note-toolbar label { font-size: .94rem; cursor: pointer; display: flex; align-items: flex-start; gap: 8px; }
+.note-toolbar input { width: 18px; height: 18px; margin: 4px 0 0; flex-shrink: 0; accent-color: var(--teal); }
+.note-toolbar label:has(:checked) { color: var(--teal); }
+.note-status { color: var(--teal); margin-top: 6px; }
+.guide-layout:has(textarea:focus) .to-contents { display: none; }
+.chapters-body .sync-warning, #account-status.sync-warning { color: #9c480a; }
+@media (max-width: 760px) {
+  #jump-chapters, [data-guide=reading] #jump-chapters { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  #jump-chapters a { padding: 9px 6px; font-size: .88rem; }
+  .chapter-notes { padding: 14px; }
+  .chapter-label { font-size: 1rem; }
+  .prompt-actions button { font-size: .88rem; padding: 8px; }
+  .prompt-actions .copy-prompt { margin-left: 0; }
+  .account-line { gap: 6px 10px; }
+  .account-line button { padding: 4px 0; }
+}
 @media print {
+  .account-line, .chapter-notes, #practice, .guide-layout .to-contents:not([hidden]) { display: none; }
   .site-header, .guide-intro img, aside, .progress-row:not([hidden]), .back { display: none; }
   .guide-layout, .chapters-body section { display: block; padding: 0; border: none; width: 100%; box-shadow: none; }
   .paper, .chart, .pair, li, #checklist label { break-inside: avoid; }

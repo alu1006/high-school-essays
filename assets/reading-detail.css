@@ -4,7 +4,9 @@
 .detail-kicker { color:var(--green); font-weight:800; }
 .reading-article h1 { font-size:clamp(1.7rem,4vw,2.5rem); line-height:1.35; margin:8px 0 18px; }
 .detail-meta { display:flex; gap:12px; flex-wrap:wrap; color:var(--muted); padding-bottom:20px; border-bottom:1px solid var(--line); }
-.detail-section { margin-top:30px; }
+.detail-section { margin-top:30px; scroll-margin-top: 94px; }
+@media(max-width:1040px) { .detail-section { scroll-margin-top: 150px; } }
+@media(max-width:640px) { .detail-section { scroll-margin-top: 174px; } }
 .detail-section h2 { color:var(--blue-dark); font-size:1.25rem; padding-left:12px; border-left:4px solid var(--green); }
 .detail-body { line-height:1.9; overflow-wrap:anywhere; }
 .detail-body table { width:100%; border-collapse:collapse; }
