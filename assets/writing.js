@@ -24,7 +24,7 @@ const form = document.querySelector("#checklist");
 const boxes = [...form.querySelectorAll("input")];
 const progress = form.querySelector("progress");
 const output = form.querySelector("output");
-const account = document.querySelector("#account");
+const member = window.CodingLuMember;
 const accountStatus = document.querySelector("#account-status");
 const retry = document.querySelector("#retry");
 const importButton = document.querySelector("#import-guest");
@@ -34,11 +34,7 @@ clearGuest.type = "button";
 clearGuest.textContent = "清除本機進度";
 document.querySelector(".account-line").append(clearGuest);
 const guestKey = "guide-" + guide + "-115";
-const host = "https://codinglu.tw";
-const frame = document.createElement("iframe");
 const onlineSite = location.origin === "https://high-school-essays.codinglu.tw";
-frame.hidden = true;
-frame.title = "CodingLu 會員連線";
 progress.max = boxes.length;
 form.querySelector(".progress-row").hidden = false;
 const blank = () => ({ notes: fields.map(() => ""), reviewed: fields.map(() => false), checks: [] });
@@ -51,7 +47,7 @@ let counter = 0;
 let dirty = false;
 let ready = false;
 let blocked = false;
-let debounce, timeout, initialTimeout;
+let debounce, timeout;
 
 function tell(text, warning = false) {
   for (const status of [accountStatus, ...noteStatus]) {
@@ -119,7 +115,6 @@ function edit() {
   debounce = setTimeout(save, 650);
 }
 function fail(conflict = false) {
-  clearTimeout(initialTimeout);
   clearTimeout(timeout);
   pending = null;
   if (!session) {
@@ -139,7 +134,7 @@ function request(type) {
   pending = message;
   timeout = setTimeout(fail, 20000);
   retry.hidden = true;
-  frame.contentWindow.postMessage(message, host);
+  member.sendWriting(message);
 }
 function save() {
   if (dirty && ready && !pending && !blocked && session) {
@@ -148,7 +143,6 @@ function save() {
   }
 }
 function changeSession(next, display) {
-  clearTimeout(initialTimeout);
   clearTimeout(timeout);
   clearTimeout(debounce);
   pending = null;
@@ -156,7 +150,6 @@ function changeSession(next, display) {
   session = next;
   name = display || "CodingLu 會員";
   importButton.hidden = retry.hidden = true;
-  account.textContent = session ? "會員中心 ↗" : "登入 CodingLu ↗";
   lock(Boolean(session));
   show(session ? blank() : guest);
   if (session) {
@@ -164,21 +157,7 @@ function changeSession(next, display) {
     request("load");
   } else tell("訪客 · 使用本機筆記");
 }
-function connect() {
-  clearTimeout(initialTimeout);
-  lock(true);
-  retry.hidden = true;
-  clearGuest.hidden = true;
-  tell("正在確認 CodingLu 登入狀態…");
-  initialTimeout = setTimeout(fail, 12000);
-  frame.src = host + "/writing-session.html";
-  if (!frame.isConnected) document.body.append(frame);
-}
-window.addEventListener("message", event => {
-  const m = event.data;
-  if (event.origin !== host || event.source !== frame.contentWindow || m?.channel !== "writing-1") return;
-  if (m.type === "session") return changeSession(m.session, m.name);
-  if (m.type === "error") return fail();
+function handleResult(m) {
   if (m.type !== "result" || !pending || m.session !== session || m.id !== pending.id) return;
   clearTimeout(timeout);
   if (m.status !== 200 || !Number.isSafeInteger(m.revision)) return fail(m.status === 409);
@@ -196,7 +175,7 @@ window.addEventListener("message", event => {
     if (dirty) return save();
   }
   tell(name + (completed.type === "load" ? " · 已連線至個人帳號" : " · 已存到個人帳號"));
-});
+}
 
 clearGuest.onclick = () => {
   if (session || !confirm("確定清除這份指南在此瀏覽器的訪客筆記和勾選？帳號資料不受影響。")) return;
@@ -209,7 +188,12 @@ clearGuest.onclick = () => {
   } catch { tell("無法清除資料，請檢查瀏覽器的儲存設定", true); }
 };
 retry.onclick = () => {
-  if (!session) return connect();
+  if (!session) {
+    if (!member) return location.reload();
+    retry.hidden = true;
+    tell("正在確認 CodingLu 登入狀態…");
+    return member.retry();
+  }
   if (blocked) {
     if (confirm("載入雲端新版會取代目前未儲存的變更。已備份筆記並確定繼續？")) changeSession(session, name);
   } else if (ready) save();
@@ -260,6 +244,25 @@ window.addEventListener("beforeunload", event => {
   if (dirty) { save(); event.preventDefault(); event.returnValue = true; }
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
-if (onlineSite) connect();
+if (onlineSite && member?.onWritingResult) {
+  member.onWritingResult(handleResult);
+  member.subscribe(state => {
+    if (state.status === "error") return fail();
+    if (state.status === "connecting") {
+      lock(true);
+      return;
+    }
+    changeSession(state.session, state.name);
+  });
+  window.addEventListener("codinglu:beforeopen", event => {
+    if (!dirty) return;
+    event.preventDefault();
+    save();
+    const reason = blocked || !retry.hidden
+      ? "尚有未儲存的筆記。請先下載筆記並處理同步問題，再登出。"
+      : "筆記正在儲存，請等候儲存完成後再開啟帳號。";
+    window.alert(reason);
+  });
+} else if (onlineSite) fail();
 else tell("訪客 · 使用本機筆記");
 updateChapter();

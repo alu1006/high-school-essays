@@ -35,6 +35,13 @@ class AwardPagesTest(unittest.TestCase):
                 parser = PageParser()
                 parser.feed(Path(filename).read_text(encoding="utf-8"))
                 self.assertIn("https://codinglu.tw/resources#high-school-essays", parser.links)
+                self.assertIn("https://codinglu.tw/member-client.js", parser.scripts)
+                self.assertIn("https://codinglu.tw/account", parser.links)
+                self.assertIn("codinglu-login", parser.ids)
+                self.assertEqual(parser.scripts.count("https://codinglu.tw/member-client.js"), 1)
+                if filename in ("writing.html", "reading-guide.html"):
+                    self.assertLess(parser.scripts.index("https://codinglu.tw/member-client.js"),
+                                    parser.scripts.index("assets/writing.js"))
                 self.assertTrue({"index.html", "reading.html", "writing.html", "reading-guide.html"} <= set(parser.links))
                 self.assertEqual(parser.current, ["reading.html" if filename == "reading-detail.html" else filename])
 
