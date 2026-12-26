@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://high-school-essays.codinglu.tw/sitemap.xml

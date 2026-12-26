@@ -40,3 +40,21 @@
   .tools-link i { display:none; }
   #codinglu-login { max-width:100px; padding:8px 6px; }
 }
+
+.example-paths {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .45rem 1.2rem;
+  margin: 1.3rem 0;
+  font-size: .9rem;
+  line-height: 1.6;
+}
+.example-paths h2 { margin: 0; font-size: 1rem; }
+.example-paths a { color: var(--blue-dark); text-decoration: underline; text-underline-offset: .2em; }
+.example-paths a:hover { color: var(--blue); }
+.paper[id] { scroll-margin-top: 7rem; }
+@media (max-width: 720px) {
+  .example-paths { align-items: flex-start; flex-direction: column; }
+  .paper[id] { scroll-margin-top: 10rem; }
+}

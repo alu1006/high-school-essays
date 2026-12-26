@@ -48,7 +48,7 @@
     return `<article class="work-card">
       <div class="work-header"><h2 class="work-title">${escapeHtml(work.title)}</h2>${tag}</div>
       ${book}
-      <div class="work-meta">
+      <div class="work-meta" data-nosnippet>
         ${meta('fa-user', work.author)}${supervisor}${meta('fa-school', work.school)}
       </div>
       <div class="work-footer"><span class="period-badge">第 ${escapeHtml(work.competition_period)} 梯次</span>${action}</div>

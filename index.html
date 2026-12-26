@@ -2,8 +2,8 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>高中小論文得獎作品集｜台灣特優範例搜尋與寫作練習</title>
-  <meta name="description" content="依競賽類別、梯次、題目或學校搜尋高中小論文特優作品。從得獎範例看研究問題、研究方法與引註，再跟著寫作指南逐章練習。">
+  <title>高中小論文得獎作品集｜搜尋各類特優範例與 PDF 原文</title>
+  <meta name="description" content="依題目、類別或競賽梯次搜尋高中小論文得獎作品，點「查看 PDF」讀原文。從資訊、商業與文學三篇特優範例，看研究問題怎麼變成可驗證的結論。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
@@ -13,15 +13,41 @@
   <link rel="canonical" href="https://high-school-essays.codinglu.tw/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_TW">
-  <meta property="og:title" content="高中小論文得獎作品集｜台灣特優範例搜尋與寫作練習">
-  <meta property="og:description" content="依競賽類別、梯次、題目或學校搜尋高中小論文特優作品。從得獎範例看研究問題、研究方法與引註，再跟著寫作指南逐章練習。">
+  <meta property="og:title" content="高中小論文得獎作品集｜搜尋各類特優範例與 PDF 原文">
+  <meta property="og:description" content="依題目、類別或競賽梯次搜尋高中小論文得獎作品，點「查看 PDF」讀原文。從資訊、商業與文學三篇特優範例，看研究問題怎麼變成可驗證的結論。">
   <meta property="og:url" content="https://high-school-essays.codinglu.tw/">
+  <meta property="og:site_name" content="高中得獎作品集">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://high-school-essays.codinglu.tw/#website",
+        "url": "https://high-school-essays.codinglu.tw/",
+        "name": "高中得獎作品集",
+        "inLanguage": "zh-TW"
+      },
+      {
+        "@type": "CollectionPage",
+        "@id": "https://high-school-essays.codinglu.tw/#page",
+        "url": "https://high-school-essays.codinglu.tw/",
+        "name": "高中小論文得獎作品集｜搜尋各類特優範例與 PDF 原文",
+        "description": "依題目、類別或競賽梯次搜尋高中小論文得獎作品，點「查看 PDF」讀原文。從資訊、商業與文學三篇特優範例，看研究問題怎麼變成可驗證的結論。",
+        "inLanguage": "zh-TW",
+        "isPartOf": {
+          "@id": "https://high-school-essays.codinglu.tw/#website"
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body data-source="essays_data.json" data-work-type="essay" data-items-key="essays" data-search-fields="title,author,school,supervisor">
 <header class="site-header"><div class="nav-shell">
-  <a class="brand" href="index.html"><span class="brand-mark"><i class="fas fa-graduation-cap"></i></span>高中得獎作品集</a>
+  <a class="brand" href="/"><span class="brand-mark"><i class="fas fa-graduation-cap"></i></span>高中得獎作品集</a>
   <nav class="work-type-nav" aria-label="主要導覽">
-    <a href="index.html" aria-current="page">小論文得獎作品</a><a href="reading.html">閱讀心得得獎作品</a>
+    <a href="/" aria-current="page">小論文得獎作品</a><a href="reading.html">閱讀心得得獎作品</a>
     <a href="writing.html">小論文寫作指南</a>
     <a href="reading-guide.html">閱讀心得寫作指南</a>
   </nav>
@@ -29,7 +55,8 @@
   <a id="codinglu-login" data-codinglu-member href="https://codinglu.tw/account" target="_blank" rel="noopener noreferrer">登入 CodingLu</a>
 </div></header>
 <section class="hero"><div class="eyebrow">TAIWAN HIGH SCHOOL RESEARCH</div>
-  <h1>台灣高中<span>小論文</span>特優作品</h1><p>收錄全類別特優作品，快速搜尋題目、作者、學校與指導老師。</p>
+  <h1>高中<span>小論文</span>得獎作品集</h1>
+  <p>想找高中小論文範例？輸入題目關鍵字，或依類別、梯次篩選特優作品，再點「查看 PDF」讀原文。</p>
   <p style="margin-top:12px;font-size:.95rem">選好題目了嗎？<a style="color:var(--blue-dark);font-weight:600;text-decoration:underline;text-underline-offset:3px" href="writing.html#practice">開始小論文逐章練習</a></p>
   <div class="stats"><div><div id="total-works" class="stat-number">—</div><div class="stat-label">篇作品</div></div><div><div id="total-categories" class="stat-number">—</div><div class="stat-label">競賽類別</div></div><div><div id="total-periods" class="stat-number">—</div><div class="stat-label">競賽梯次</div></div></div>
 </section>
@@ -37,6 +64,12 @@
   <section class="search-panel" aria-label="搜尋與篩選">
     <div class="search-wrap"><i class="fas fa-search"></i><input id="searchInput" class="search-input" type="search" placeholder="搜尋作品標題、作者、學校、指導老師…" aria-label="搜尋小論文"></div>
     <div class="filter-row"><div id="category-filters" class="category-pills"><button type="button" class="category-pill active" data-category="">全部類別</button></div><select id="periodFilter" class="filter-select" aria-label="選擇競賽梯次"><option value="">所有梯次</option></select></div>
+  </section>
+  <section class="example-paths" aria-labelledby="examples-title">
+    <h2 id="examples-title">從三篇特優範例學研究方法</h2>
+    <a href="writing.html#information">資訊類・比較直線與道路距離</a>
+    <a href="writing.html#survey">商業類・解讀麥茶偏好問卷</a>
+    <a href="writing.html#literature">文學類・對照兩位角色的選擇</a>
   </section>
   <div class="results-header"><span id="results-count">載入中…</span><span id="checked-on" hidden></span></div>
   <div id="status-panel" class="status-panel" role="status" aria-live="polite">正在載入作品資料…</div>

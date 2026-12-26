@@ -1,5 +1,7 @@
 import json
 import unittest
+import re
+import xml.etree.ElementTree as ET
 from urllib.parse import parse_qs, urlsplit
 from html.parser import HTMLParser
 from pathlib import Path
@@ -42,8 +44,42 @@ class AwardPagesTest(unittest.TestCase):
                 if filename in ("writing.html", "reading-guide.html"):
                     self.assertLess(parser.scripts.index("https://codinglu.tw/member-client.js?v=ga1"),
                                     parser.scripts.index("assets/writing.js"))
-                self.assertTrue({"index.html", "reading.html", "writing.html", "reading-guide.html"} <= set(parser.links))
-                self.assertEqual(parser.current, ["reading.html" if filename == "reading-detail.html" else filename])
+                self.assertTrue({"/", "reading.html", "writing.html", "reading-guide.html"} <= set(parser.links))
+                current = {"index.html": "/", "reading-detail.html": "reading.html"}.get(filename, filename)
+                self.assertEqual(parser.current, [current])
+
+    def test_public_collections_and_guides_have_consistent_search_metadata(self):
+        base = "https://high-school-essays.codinglu.tw/"
+        urls = [loc.text for loc in ET.parse("sitemap.xml").findall(".//{*}loc")]
+        self.assertCountEqual(urls, [base + name for name in ("", "reading.html", "writing.html", "reading-guide.html")])
+        self.assertIn("Sitemap: " + base + "sitemap.xml", Path("robots.txt").read_text())
+        titles, descriptions = set(), set()
+        for url in urls:
+            name = urlsplit(url).path[1:] or "index.html"
+            html = Path(name).read_text()
+            self.assertIn(f'<link rel="canonical" href="{url}">', html)
+            self.assertIn(f'<meta property="og:url" content="{url}">', html)
+            self.assertNotIn("noindex", html)
+            graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)[1])["@graph"]
+            page = next(node for node in graph if node["@id"] == url + "#page")
+            self.assertEqual(page["url"], url)
+            self.assertIn(f'<title>{page["name"]}</title>', html)
+            self.assertIn(f'<meta name="description" content="{page["description"]}">', html)
+            titles.add(page["name"])
+            descriptions.add(page["description"])
+        self.assertEqual(len(titles), 4)
+        self.assertEqual(len(descriptions), 4)
+        self.assertIn('name="robots" content="noindex, nosnippet"', Path("reading-detail.html").read_text())
+
+    def test_collections_link_directly_to_three_worked_examples(self):
+        for source, target in (("index.html", "writing.html"), ("reading.html", "reading-guide.html")):
+            listing, guide = PageParser(), PageParser()
+            listing.feed(Path(source).read_text())
+            guide.feed(Path(target).read_text())
+            anchors = {urlsplit(link).fragment for link in listing.links if link.startswith(target + "#")}
+            self.assertIn("practice", anchors)
+            self.assertGreaterEqual(len(anchors - {"practice"}), 3)
+            self.assertTrue(anchors <= guide.ids)
 
     def test_reading_guide_links_to_all_four_parts_of_actual_winners(self):
         parser = PageParser()
@@ -95,10 +131,10 @@ class AwardPagesTest(unittest.TestCase):
         self.assertIn("pagination", Path(filename).read_text(encoding="utf-8"))
 
     def test_essay_page_configuration(self):
-        self.assert_page("index.html", "essays_data.json", "essay", "index.html", "reading.html")
+        self.assert_page("index.html", "essays_data.json", "essay", "/", "reading.html")
 
     def test_reading_page_configuration(self):
-        self.assert_page("reading.html", "reading_data.json", "reading", "reading.html", "index.html")
+        self.assert_page("reading.html", "reading_data.json", "reading", "reading.html", "/")
 
 
 if __name__ == "__main__":
