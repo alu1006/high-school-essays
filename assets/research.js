@@ -39,6 +39,7 @@
     '回到作品的圖表或段落，哪個細節最能支持你的解讀？',
     '如果同學只拿到你列的證據，他能回答整句問題嗎？'
   ];
+  let signedIn = false;
   let stage = 0, paperId = '129692', quizDone = false, pending;
   const analyses = Object.create(null);
   function snapshot() {
@@ -108,9 +109,13 @@
     el('notice').textContent = '';
     if (n < 3) {
       el('next').textContent = ['拆解特優作品 →','寫我的研究問題 →','完成自查 →'][n];
-      el('ask').textContent = ['✦ 請 AI 幫我縮小範圍','✦ 請 AI 追問證據','✦ 請 AI 檢查問句'][n];
-      el('disclosure').textContent = '選用。點擊才會將' + ['觀察與範圍','作品標題與本關三項筆記','觀察、範圍、證據與問句'][n] +
-        '送至 Cloudflare Workers AI。請勿填個資，回覆僅供思考。';
+      el('ask').textContent = signedIn
+        ? ['✦ 請 AI 幫我縮小範圍','✦ 請 AI 追問證據','✦ 請 AI 檢查問句'][n]
+        : '登入後免費使用 AI 追問';
+      el('disclosure').textContent = signedIn
+        ? '會員免費，全站每天共用 240 次。點擊才會將' + ['觀察與範圍','作品標題與本關三項筆記','觀察、範圍、證據與問句'][n] +
+          '送至 Cloudflare Workers AI。請勿填個資，回覆僅供思考。'
+        : '不登入也能完成三關、下載學習單。會員每天共用全站 240 次 AI 追問額度。';
     }
     el('recap').textContent = '我的觀察　' + value('topic') + '\n研究範圍　' + value('scope') + '\n剛才學到的方法　' + value('method');
     el('summary').textContent = ownNotes();
@@ -178,6 +183,7 @@
     if (valid(stage)) render(stage+1);
   };
   el('ask').onclick = async () => {
+    if (!sync.isMember()) return el('login').click();
     const answer = el('answer');
     answer.hidden = false;
     const first = ['topic','aim','question'][stage];
@@ -202,13 +208,11 @@
     answer.textContent = 'AI 正在讀你的線索…';
     let message = 'AI 暫時無法使用。';
     try {
-      const response = await fetch('https://codinglu-essay-coach.alu-connect-four-ai.workers.dev/v1/ask', {
-        method:'POST', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error',
-        headers:{'Content-Type':'application/json'}, body:JSON.stringify({stage,values}), signal:controller.signal
-      });
-      const result = await response.json();
-      if (response.status === 429) message = result.code === 'day' ? '今日 AI 次數已用完。' : '同時提問的人較多，請稍後再試。';
-      if (!response.ok || !result.question) throw Error();
+      const result = await sync.ask(stage,values,controller.signal);
+      if (result.status === 429) message = result.code === 'day'
+        ? '全站今日 240 次已用完，台灣時間每天上午 8 點重設。' : '同時提問的人較多，請稍後再試。';
+      if (result.status === 401) message = '無法確認會員身分，請重新登入。';
+      if (result.status !== 200 || !result.question) throw Error();
       if (pending === controller) answer.textContent = 'AI 追問　' + result.question;
     } catch {
       if (pending === controller) answer.textContent = message + '先用這題想想看：' + generic[stage];
@@ -337,5 +341,5 @@
     render(current, false);
     return !!requested && !same && !failed;
   }
-  const sync = researchSync({el,restore,snapshot,wipe});
+  const sync = researchSync({el,restore,snapshot,wipe,membershipChanged:state => { signedIn = state; }});
 })();

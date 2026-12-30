@@ -1,8 +1,30 @@
-const origin = 'https://high-school-essays.codinglu.tw';
+import {createRemoteJWKSet, jwtVerify} from 'jose';
+
+const origin = 'https://codinglu.tw';
+const project = 'codinglu-members';
+const keys = createRemoteJWKSet(new URL(
+  'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'
+));
+
+// The main site's account frame supplies the token. Never log it or include it
+// in the model input, the usage table or a response to the browser.
+async function isMember(request) {
+  const token = /^Bearer ([a-zA-Z0-9_.-]{64,8192})$/.exec(request.headers.get('authorization') || '')?.[1];
+  if (!token) return false;
+  const {payload:p} = await jwtVerify(token,keys,{
+    algorithms:['RS256'], audience:project, issuer:'https://securetoken.google.com/'+project,
+    requiredClaims:['exp','sub','iat','auth_time']
+  });
+  return p.aud === project && typeof p.sub === 'string' && p.sub.trim().length > 0 && p.sub.length <= 128 &&
+    (p.user_id == null || p.user_id === p.sub) && p.firebase?.sign_in_provider === 'google.com' &&
+    p.firebase.tenant == null && Number.isSafeInteger(p.auth_time) && Number.isSafeInteger(p.iat) &&
+    p.auth_time > 0 && p.auth_time <= p.iat && p.iat <= Date.now()/1000 + 30;
+}
+
 const headers = {
   'Access-Control-Allow-Origin': origin,
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type',
   'Cache-Control': 'no-store', Vary: 'Origin'
 };
 const reply = (status, body = {}) => Response.json(body, { status, headers });
@@ -18,6 +40,7 @@ export async function coach(request, env) {
   if (new URL(request.url).pathname !== '/v1/ask') return reply(404);
   if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers});
   if (request.method !== 'POST') return reply(405);
+  if (!await isMember(request).catch(() => false)) return reply(401);
   if (!/^application\/json(;|$)/i.test(request.headers.get('Content-Type') || '')) return reply(415);
   const size = Number(request.headers.get('content-length'));
   if (!size || size > 3500) return reply(413);

@@ -1,13 +1,13 @@
 // The parent never receives Firebase credentials. Research requests use negative
 // IDs because older writing clients match chapter responses by numeric ID alone.
-function researchSync({ el, restore, snapshot, wipe }) {
+function researchSync({ el, restore, snapshot, wipe, membershipChanged }) {
   const key = 'essay-research-v1';
   const member = window.CodingLuMember;
   const retry = el('retry'), bring = el('import'), backup = el('backup');
   const sections = ['steps','form','finish','reset'].map(el);
   let session = '', revision = 0, counter = 0, generation = 0;
   let active = false, dirty = false, conflict = false, importing = false;
-  let waiting, delay, timeout, guest, label, offline = false;
+  let coaching, waiting, delay, timeout, guest, label, offline = false;
   try { guest = JSON.parse(sessionStorage.getItem(key)); } catch {}
   function filled(data) {
     return data?.fields && (Object.values(data.fields).some(Boolean) ||
@@ -80,7 +80,28 @@ function researchSync({ el, restore, snapshot, wipe }) {
     if (!session) return guestStatus();
     status(label + (filled(data) ? '已接續上次進度，修改後會自動同步。' : '三關進度會自動存到帳號。'));
   }
+  function ask(stage, values, signal) {
+    if (!active || !session || signal.aborted) return Promise.reject(new Error('Not ready'));
+    return new Promise((resolve,reject) => {
+      const id = --counter;
+      const cancel = () => {
+        if (coaching?.id === id) coaching = null;
+        signal.removeEventListener('abort',cancel);
+        reject(new Error('Cancelled'));
+      };
+      coaching?.cancel();
+      coaching = {id,cancel,finish(message) {
+        coaching = null;
+        signal.removeEventListener('abort',cancel);
+        resolve(message);
+      }};
+      signal.addEventListener('abort',cancel,{once:true});
+      member.sendWriting({channel:'writing-1',guide:'research',session,id,type:'ask',data:{stage,values}});
+    });
+  }
   function result(message) {
+    if (message.type === 'result' && message.guide === 'research' && message.session === session &&
+        coaching && message.id === coaching.id) return coaching.finish(message);
     if (message.type !== 'result' || message.guide !== 'research' || !waiting ||
         waiting.id !== message.id || message.session !== session) return;
     clearTimeout(timeout);
@@ -101,10 +122,12 @@ function researchSync({ el, restore, snapshot, wipe }) {
   function switchAccount(state) {
     if (state.session && session === state.session) return;
     generation++;
+    coaching?.cancel();
     clearTimeout(delay);
     clearTimeout(timeout);
     waiting = null;
     session = state.session || '';
+    membershipChanged?.(!!session);
     revision = 0;
     label = (state.name || 'CodingLu 會員') + ' · ';
     offline = state.status === 'error';
@@ -178,5 +201,5 @@ function researchSync({ el, restore, snapshot, wipe }) {
     member.onWritingResult(result);
     member.subscribe(switchAccount);
   } else switchAccount({status:location.protocol === 'https:' ? 'error' : 'guest'});
-  return {edit, isMember:() => !!session};
+  return {edit, ask, isMember:() => !!session};
 }

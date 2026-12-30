@@ -20,7 +20,7 @@ function createTab(storage = new Map()) {
     setTimeout:fn=>setTimeout(fn,20000).unref(),clearTimeout});
   vm.runInContext(source,context);
   const sync = context.researchSync({el,wipe:()=>draft=null,restore:async data=>{draft=data;},snapshot:()=>structuredClone(draft)});
-  return {el, sent, storage, draft:()=>draft,
+  return {el, sent, storage, sync, draft:()=>draft,
     change:session=>subscribe({session,name:session,status:session?'member':'guest'}),
     write:data=>{draft=data;sync.edit(true);},
     respond:async(request,overrides={})=>{
@@ -94,4 +94,26 @@ test('queued edits use the next revision, 409 preserves unsaved work until expli
   assert.equal(t.sent[3].type,'load');
   await t.respond(t.sent[3],{revision:7,data:{stage:0}});
   assert.equal(t.draft().stage,0);
+});
+
+test('guest requests cost nothing and AI replies are isolated from saves and other sessions',async()=>{
+  const t=createTab();
+  const signal=new AbortController().signal;
+  t.change('');
+  await tick();
+  await assert.rejects(t.sync.ask(0,['排隊','午休'],signal));
+  assert.equal(t.sent.length,0);
+  t.change('alice');
+  await t.respond(t.sent[0],{revision:0,data:null});
+  t.write({stage:0});
+  const result=t.sync.ask(0,['排隊','午休'],signal);
+  assert.equal(t.sent[2].type,'ask');
+  assert.notEqual(t.sent[2].id,t.sent[1].id);
+  await t.respond(t.sent[2],{question:'你想比較哪個時段？'});
+  assert.equal((await result).question,'你想比較哪個時段？');
+  await t.respond(t.sent[1]);
+  assert.match(t.el('save').textContent,/已存到帳號/);
+  const stale=t.sync.ask(1,['作品','問題','方法','證據'],signal);
+  t.change('bob');
+  await assert.rejects(stale);
 });

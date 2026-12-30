@@ -1,12 +1,26 @@
-import test from 'node:test';
+import test, {mock,after} from 'node:test';
+import {generateKeyPair, exportJWK, SignJWT} from 'jose';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import worker from './worker.mjs';
 
-const origin='https://high-school-essays.codinglu.tw';
-const request=(body, site=origin)=>new Request('https://example.com/v1/ask',{
-  method:'POST', headers:{Origin:site,'Content-Type':'application/json','Content-Length':Buffer.byteLength(JSON.stringify(body))},body:JSON.stringify(body)
+const origin='https://codinglu.tw';
+const {privateKey,publicKey} = await generateKeyPair('RS256');
+const key = {...await exportJWK(publicKey),kid:'test',alg:'RS256',use:'sig'};
+mock.method(globalThis,'fetch',async url=>{
+  assert.equal(String(url),'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
+  return Response.json({keys:[key]});
+});
+after(()=>mock.restoreAll());
+const now=Math.floor(Date.now()/1000);
+const token=async (overrides={})=>'Bearer '+await new SignJWT({
+  iss:'https://securetoken.google.com/codinglu-members',aud:'codinglu-members',sub:'test-member',
+  iat:now,exp:now+300,auth_time:now-10,firebase:{sign_in_provider:'google.com'},...overrides
+}).setProtectedHeader({alg:'RS256',kid:'test'}).sign(privateKey);
+const member=await token();
+const request=(body, site=origin, auth=member)=>new Request('https://example.com/v1/ask',{
+  method:'POST', headers:{Authorization:auth,Origin:site,'Content-Type':'application/json','Content-Length':Buffer.byteLength(JSON.stringify(body))},body:JSON.stringify(body)
 });
 const basic={stage:0,values:['午休排隊','校內']};
 function setup(){
@@ -36,4 +50,17 @@ test('three stages, no arbitrary generated passages or rate-limit bypass',async(
   sql.exec('UPDATE coach_usage SET calls=240');
   assert.equal((await worker.fetch(request(basic),env)).status,429);
   assert.equal(sql.prepare('select calls from coach_usage').get().calls,240);
+});
+
+test('only signed-in CodingLu members can use the allowance',async()=>{
+  const {env,sql}=setup();
+  const preflight=await worker.fetch(new Request('https://example.com/v1/ask',{method:'OPTIONS',headers:{Origin:origin}}),env);
+  assert.equal(preflight.status,204);
+  assert.match(preflight.headers.get('Access-Control-Allow-Headers'),/Authorization/);
+  for (const auth of ['', 'Bearer invalid', await token({aud:'unrelated'}), await token({exp:now-10}),
+    await token({firebase:{sign_in_provider:'anonymous'}}),await token({user_id:'other'})]) {
+    assert.equal((await worker.fetch(request(basic,origin,auth),env)).status,401);
+  }
+  assert.equal((await worker.fetch(request(basic,'https://high-school-essays.codinglu.tw'),env)).status,403);
+  assert.equal(sql.prepare('select count(*) as n from coach_usage').get().n,0);
 });
