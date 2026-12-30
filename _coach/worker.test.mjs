@@ -17,7 +17,7 @@ mock.method(globalThis,'fetch',async (url,init)=>{
     const path=String(url).slice(root.length);
     assert.ok(path==='siteAccess/test-member'||path==='siteAccessConfig/defaults');
     assert.equal(init.headers.Authorization,member);
-    assert.equal(init.redirect,'error');
+    assert.equal(init.redirect,'manual');
     assert.equal(init.cache,'no-store');
     return permission(path);
   }
@@ -87,6 +87,8 @@ test('rechecks essay permission before consuming quota on every AI request',asyn
   await call(403);
   permission=()=>access('true');
   await call(403);
+  permission=()=>new Response(null,{status:307});
+  await call(503);
   permission=()=>new Response(null,{status:503});
   await call(503);
   for (const allowNew of [false,true]) {

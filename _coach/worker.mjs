@@ -28,7 +28,7 @@ async function hasWritingAccess(uid, authorization) {
   const root = "https://firestore.googleapis.com/v1/projects/codinglu-members/databases/(default)/documents/";
   const read = (path) => fetch(root + path, {
     headers: { Authorization: authorization },
-    redirect: "error", cache: "no-store", signal: AbortSignal.timeout(4500),
+    redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(4500),
   });
   let response = await read("siteAccess/" + encodeURIComponent(uid));
   let field = "essays";
