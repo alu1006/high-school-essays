@@ -124,7 +124,10 @@ function makePractice(guide) {
         }
       };
       mode("before");
-      panel.querySelector(".chapter-label").after(prompts);
+      const fold = document.createElement("details");
+      fold.innerHTML = "<summary>需要協助？展開寫前提問與寫後檢查 Prompt</summary>";
+      fold.append(prompts);
+      panel.append(fold);
     }
     const next = headings[i + 1];
     if (next) next.before(panel);

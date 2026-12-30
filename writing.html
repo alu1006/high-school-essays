@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="assets/writing.css">
   <script src="assets/guide-practice.js" defer></script>
   <script src="assets/writing.js" defer></script>
+  <link rel="stylesheet" href="assets/research.css">
+  <script src="assets/research.js" defer></script>
   <link rel="canonical" href="https://high-school-essays.codinglu.tw/writing.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_TW">
@@ -67,7 +69,7 @@
     <div>
       <div class="edition">115 學年度<span>全國高級中等學校小論文寫作比賽</span></div>
       <h1>小論文<span>寫作指南</span></h1>
-      <p>從三篇特優作品學寫六大段落，對照評審要點，逐項檢查自己的稿件。</p>
+      <p><a href="#research">從選題開始練習</a>，拆解特優作品，寫下自己的研究問題。已有草稿？<a href="#practice">直接練習六大段落</a>。</p>
     </div>
     <img src="assets/writing.svg" alt="" width="322" height="188">
   </div>
@@ -76,6 +78,7 @@
   <aside>
     <nav class="chapters" id="contents" aria-label="寫作指南目錄">
       <h2>本頁目錄<a href="#sources">3 份原始文件 ↓</a></h2>
+      <a href="#research"><span>✦</span>選題與研究問題</a>
       <a href="#practice"><span>✎</span>章節 Prompt 與筆記</a>
       <a href="#structure"><span>01</span>六大段落</a>
       <a href="#examples"><span>02</span>跨類別特優範例</a>
@@ -93,6 +96,94 @@
     </div>
   </aside>
   <div class="chapters-body">
+    <section id="research" data-nosnippet aria-labelledby="research-title">
+      <div class="lab-row">
+        <h2 id="research-title" tabindex="-1">小論文起步練習</h2>
+        <span id="lab-count" aria-live="polite">第 1 關，共 3 關</span>
+      </div>
+      <div id="lab-steps" aria-label="練習進度">
+        <button type="button" aria-current="step">01　選題</button>
+        <button type="button" disabled>02　拆解作品</button>
+        <button type="button" disabled>03　研究問題</button>
+      </div>
+      <form id="lab-form" autocomplete="off">
+        <div class="lab-stage">
+          <h3>最近有什麼事讓你好奇？</h3>
+          <p>先記下一個你看見的現象。還沒想到的話，挑個方向看看。</p>
+          <div id="lab-ideas">
+            <button type="button">校園生活</button><button type="button">消費習慣</button><button type="button">小說人物</button>
+          </div>
+          <div id="lab-hint" class="lab-box" hidden></div>
+          <label for="lab-topic">我注意到……</label>
+          <input id="lab-topic" type="text" maxlength="150" placeholder="例如，午休時福利社常排到門外" required>
+          <label for="lab-scope">想看哪些人、場景或作品？範圍多大？</label>
+          <input id="lab-scope" type="text" maxlength="150" placeholder="例如，這週午休在校內福利社排隊的同學" required>
+          <small id="lab-picked"></small>
+        </div>
+        <div class="lab-stage" hidden>
+          <h3>作者怎麼找到答案？</h3>
+          <label for="lab-work">選一篇特優作品，練習找問題、方法和證據</label>
+          <select id="lab-work">
+            <option value="129692">資訊類　直線和道路距離</option>
+            <option value="128857">商業類　麥茶偏好問卷</option>
+            <option value="131031">文學類　兩位角色的選擇</option>
+          </select>
+          <small>換篇時會在此分頁分開暫存筆記。</small>
+          <div class="lab-box">
+            <a id="lab-paper" href="#information" target="_blank" rel="noopener noreferrer"></a>
+            <p id="lab-extract"></p>
+            <a id="lab-source" href="#information" target="_blank" rel="noopener noreferrer">查看完整導讀 ↗</a>
+          </div>
+          <div id="lab-quiz">
+            <strong id="lab-prompt"></strong>
+            <button type="button"></button><button type="button"></button>
+            <p id="lab-feedback" role="status"></p>
+          </div>
+          <label for="lab-aim">作者想弄清楚什麼？</label>
+          <input id="lab-aim" type="text" maxlength="150" required placeholder="試著用自己的話說一遍">
+          <label for="lab-method">作者怎麼做？</label>
+          <input id="lab-method" type="text" maxlength="150" required placeholder="記下怎麼選資料、做比較或分析">
+          <label for="lab-proof">哪一筆證據支持作者的發現？</label>
+          <input id="lab-proof" type="text" maxlength="150" required placeholder="記下數字、圖表或情節與出處">
+        </div>
+        <div class="lab-stage" hidden>
+          <h3>換你寫一句能用資料回答的問題</h3>
+          <div id="lab-recap" class="lab-box"></div>
+          <label for="lab-evidence">你要收集什麼資料來判斷？</label>
+          <input id="lab-evidence" type="text" maxlength="150" required placeholder="例如，每次開始排隊到結帳的分鐘數">
+          <label for="lab-question">我的研究問題</label>
+          <textarea id="lab-question" rows="3" maxlength="180" required placeholder="試著把對象、範圍和要觀察的變化寫進問句。"></textarea>
+        </div>
+        <div id="lab-ai">
+          <button id="lab-ask" type="button">✦ 請 AI 追問</button>
+          <small id="lab-disclosure"></small>
+          <div id="lab-answer" role="status" hidden></div>
+        </div>
+        <div id="lab-check" hidden>
+          <label><input type="checkbox" required>同學看得出研究對象和範圍。</label>
+          <label><input type="checkbox" required>我能說明手上的資料如何回答這個問題。</label>
+        </div>
+        <div class="lab-row">
+          <button id="lab-back" type="button" hidden>← 上一關</button>
+          <button id="lab-next" type="submit">拆解特優作品 →</button>
+        </div>
+      </form>
+      <div id="lab-finish" hidden>
+        <h3>我的研究起點</h3>
+        <div class="lab-box" id="lab-summary"></div>
+        <p>接下來，先試著找一筆資料，確認自己的問題能不能回答。</p>
+        <div class="lab-row">
+          <button id="lab-download" type="button">下載學習單</button>
+          <button id="lab-transfer" type="button">加入前言筆記 →</button>
+        </div>
+        <small>只會附加你的觀察、範圍、證據與問句，保留原筆記。登入後前言筆記會同步至帳號。</small>
+        <p id="lab-notice" role="status"></p>
+      </div>
+      <div class="lab-row lab-foot">
+        <small id="lab-save">三關草稿只保留在此分頁，關閉前請下載或加入筆記。</small>
+        <button id="lab-reset" type="button">重新開始</button>
+      </div>
+    </section>
     <section id="practice" data-nosnippet hidden>
       <div class="workbench-header">
         <h2>逐章練習與 Prompt</h2>

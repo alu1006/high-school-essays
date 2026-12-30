@@ -58,3 +58,10 @@ test('pagination returns one slice and bounded page metadata', () => {
   assert.equal(result.page, 3);
   assert.equal(result.pageCount, 3);
 });
+
+test('essay practice links use only the published numeric ID, with no author or title in the URL', () => {
+  const entry = { ...works[0], id:'129692', pdf_link:'https://example.org/paper' };
+  assert.match(renderCard(entry,'essay'), /href="writing.html#research-129692"/);
+  assert.doesNotMatch(renderCard(entry,'reading'), /#research-/);
+  assert.doesNotMatch(renderCard({...entry, id:'1" onclick="x'},'essay'), /#research-/);
+});

@@ -45,13 +45,15 @@
       : !isEssay
         ? `<a href="https://www.shs.edu.tw/Customer/Winning/OverIndex" target="_blank" rel="noopener noreferrer" class="work-btn" data-copy-title="${escapeHtml(work.title)}"><i class="fas fa-copy" aria-hidden="true"></i>複製標題並前往官方查詢</a>`
         : '';
+    const practice = isEssay && /^\d+$/.test(work.id) && work.pdf_link
+      ? `<a class="lab-link" href="writing.html#research-${work.id}">用這篇練習</a>` : '';
     return `<article class="work-card">
       <div class="work-header"><h2 class="work-title">${escapeHtml(work.title)}</h2>${tag}</div>
       ${book}
       <div class="work-meta" data-nosnippet>
         ${meta('fa-user', work.author)}${supervisor}${meta('fa-school', work.school)}
       </div>
-      <div class="work-footer"><span class="period-badge">第 ${escapeHtml(work.competition_period)} 梯次</span>${action}</div>
+      <div class="work-footer"><span class="period-badge">第 ${escapeHtml(work.competition_period)} 梯次</span>${practice}${action}</div>
     </article>`;
   }
 

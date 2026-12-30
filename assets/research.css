@@ -1,0 +1,55 @@
+.lab-start,.lab-row,#lab-ideas { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.lab-start { justify-content:center; margin-top:20px; gap:18px; }
+.lab-start a,.lab-link,.guide-intro a { color:var(--blue-dark); font-weight:600; text-underline-offset:4px; }
+.lab-start a:first-child { color:white; background:var(--blue); text-decoration:none; border-radius:11px; padding:11px 20px; }
+.work-footer { flex-wrap:wrap; }
+.lab-link { margin-left:auto; padding:8px 2px; font-size:.94rem; }
+#research { border-top:4px solid var(--blue); line-height:1.65; }
+#research [hidden] { display:none; }
+#research-title { font-size:1.38rem; }
+#research-title:focus { outline:none; }
+.lab-row { justify-content:space-between; }
+#lab-count { color:var(--teal); font-weight:600; font-size:.92rem; }
+#research h3 { margin:22px 0 6px; }
+#research p { margin:6px 0 12px; }
+#research button { font:inherit; line-height:1.45; color:var(--blue-dark); padding:10px 15px; font-weight:600; border:1px solid #c6d7f2; border-radius:10px; cursor:pointer; background:white; }
+#research button:hover:not(:disabled),#research button[aria-pressed=true] { background:#e9f1ff; border-color:var(--blue); }
+#research button:disabled { cursor:default; color:#63728d; }
+#lab-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:18px 0; }
+#lab-steps button { border:0; border-top:4px solid #dbe4f2; border-radius:0; padding:9px 0 4px; text-align:left; color:var(--teal); }
+#lab-steps button[aria-current],#lab-steps button[aria-current]:hover { border-color:var(--blue); color:var(--blue-dark); }
+#lab-steps button.passed { border-color:#19a787; }
+#research label { display:block; margin:16px 0 6px; color:var(--ink); font-weight:600; }
+#research :is(input[type=text],textarea,select) { display:block; width:100%; padding:11px 12px; font:inherit; font-size:16px; line-height:1.5; border-radius:9px; border:1px solid #bacbe3; background:#fbfcff; color:var(--ink); resize:vertical; scroll-margin-top:var(--guide-header); }
+#research textarea:focus-visible { outline:3px solid #f7b84b; }
+#research :is(input,textarea)::placeholder { color:#61738e; }
+.lab-box,#lab-answer { padding:14px 16px; margin:14px 0; border-radius:10px; background:#eff5ff; color:#234472; white-space:pre-line; }
+#research .lab-stage .lab-box { white-space:normal; }
+#lab-quiz button { display:block; text-align:left; width:100%; margin-top:8px; font-weight:400; }
+#lab-feedback,#lab-notice { color:var(--teal); }
+#research small { display:block; color:#526481; font-size:.86rem; margin-top:8px; }
+#lab-ai { padding-block:15px; margin:6px 0 20px; border-bottom:1px solid var(--line); }
+#lab-ai button { background:#e9f8f4; color:#056751; border-color:#a9dcce; }
+#lab-answer,#lab-summary { background:#e9f8f4; color:#075747; }
+#lab-check { margin-bottom:20px; }
+#lab-check label { display:flex; gap:8px; align-items:start; font-weight:400; cursor:pointer; margin:10px 0; }
+#lab-check input { width:19px; height:19px; accent-color:var(--teal); flex-shrink:0; margin:4px 0 0; }
+#research :is(#lab-next,#lab-transfer) { color:white; background:var(--blue); border-color:var(--blue); margin-left:auto; }
+#research :is(#lab-next,#lab-transfer):hover,.lab-start a:first-child:hover { background:var(--blue-dark); }
+#research .lab-foot { border-top:1px solid var(--line); margin-top:20px; padding-top:12px; gap:3px; }
+#research .lab-foot small { margin:0; }
+#research #lab-reset { font-size:.85rem; border:none; padding:7px 0; }
+.chapter-notes details { margin-top:14px; }
+.chapter-notes summary { cursor:pointer; color:var(--blue-dark); font-weight:600; }
+@media(max-width:560px) {
+  #research-title { font-size:1.19rem; }
+  #lab-count { font-size:.83rem; }
+  #research button { padding:10px; font-size:.91rem; }
+  #lab-steps button { padding:8px 0 0; font-size:.83rem; letter-spacing:-.03em; }
+  #lab-ideas { gap:5px; }
+  #lab-ideas button { padding:8px 9px; }
+  .lab-start { gap:12px; font-size:.92rem; }
+  .work-footer .period-badge { flex-basis:100%; }
+  .work-footer .lab-link { margin:0; }
+}
+@media print { #research { display:none; } }
