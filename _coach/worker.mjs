@@ -8,7 +8,7 @@ const keys = createRemoteJWKSet(new URL(
 
 // The main site's account frame supplies the token. Never log it or include it
 // in the model input, the usage table or a response to the browser.
-async function isMember(request) {
+async function firebaseUid(request) {
   const token = /^Bearer ([a-zA-Z0-9_.-]{64,8192})$/.exec(request.headers.get('authorization') || '')?.[1];
   if (!token) return false;
   const {payload:p} = await jwtVerify(token,keys,{
@@ -16,9 +16,28 @@ async function isMember(request) {
     requiredClaims:['exp','sub','iat','auth_time']
   });
   return p.aud === project && typeof p.sub === 'string' && p.sub.trim().length > 0 && p.sub.length <= 128 &&
+    !p.sub.includes('/') && p.sub !== '.' && p.sub !== '..' &&
     (p.user_id == null || p.user_id === p.sub) && p.firebase?.sign_in_provider === 'google.com' &&
     p.firebase.tenant == null && Number.isSafeInteger(p.auth_time) && Number.isSafeInteger(p.iat) &&
-    p.auth_time > 0 && p.auth_time <= p.iat && p.iat <= Date.now()/1000 + 30;
+    p.auth_time > 0 && p.auth_time <= p.iat && p.iat <= Date.now()/1000 + 30 ? p.sub : null;
+}
+
+// Recheck on every request, including already-issued sessions. The token may
+// only be sent to the member project's Firestore API. Never follow redirects.
+async function hasWritingAccess(uid, authorization) {
+  const root = "https://firestore.googleapis.com/v1/projects/codinglu-members/databases/(default)/documents/";
+  const read = (path) => fetch(root + path, {
+    headers: { Authorization: authorization },
+    redirect: "error", cache: "no-store", signal: AbortSignal.timeout(4500),
+  });
+  let response = await read("siteAccess/" + encodeURIComponent(uid));
+  let field = "essays";
+  if (response.status === 404 && (await response.json()).error?.status === "NOT_FOUND") {
+    response = await read("siteAccessConfig/defaults");
+    field = "allowNew";
+  }
+  if (!response.ok) throw new Error("Access check unavailable");
+  return (await response.json()).fields?.[field]?.booleanValue === true;
 }
 
 const headers = {
@@ -40,7 +59,8 @@ export async function coach(request, env) {
   if (new URL(request.url).pathname !== '/v1/ask') return reply(404);
   if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers});
   if (request.method !== 'POST') return reply(405);
-  if (!await isMember(request).catch(() => false)) return reply(401);
+  const uid = await firebaseUid(request).catch(() => null);
+  if (!uid) return reply(401);
   if (!/^application\/json(;|$)/i.test(request.headers.get('Content-Type') || '')) return reply(415);
   const size = Number(request.headers.get('content-length'));
   if (!size || size > 3500) return reply(413);
@@ -53,6 +73,7 @@ export async function coach(request, env) {
       !values[body.stage === 2 ? 3 : body.stage].trim() ||
       values.join('').length > 640) return reply(400);
   if (values.some(v => privateInfo.test(v))) return reply(422);
+  if (!await hasWritingAccess(uid, request.headers.get('authorization'))) return reply(403);
   // Allow a class to share an address. The global cap is an atomic reservation.
   const {success} = await env.LIMIT.limit({key: request.headers.get('CF-Connecting-IP') || 'unknown'});
   if (!success) return reply(429, {code:'minute'});

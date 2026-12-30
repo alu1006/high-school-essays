@@ -8,6 +8,8 @@ GitHub Pages 由 master 根目錄發布，Jekyll 略過本目錄。Worker 另行
 
 POST /v1/ask 接受 stage 0–2 與 values。第一關傳觀察、範圍。第二關傳標題、問題、方法、證據。第三關傳觀察、範圍、證據、問句。登入會員免費使用，訪客仍能完成練習與下載。主站會員面板附上 Firebase ID token，Worker 驗證後才占用額度。憑證不交給作品集頁面或 AI 模型。AI 不下載 PDF，不驗證學生描述與原文是否一致。回傳內容以純文字呈現，若回覆格式錯誤、超時或超量則使用固定提示。
 
+每次向 AI 提問前，Worker 會用經驗證的 Firebase ID token 向 Firestore 核對作品集權限 `siteAccess/{uid}.essays`。只有文件不存在時才採用 `siteAccessConfig/defaults.allowNew`。未獲授權會回傳 403，權限查詢失敗時回傳 503，兩者都不會呼叫模型或占用額度。先發布 Firestore 權限規則和預設設定，再部署 Worker。
+
 D1 只記 UTC 日期與每日請求次數，每日上限 240 次，包含已送給模型但未通過格式檢查的請求。IP 限速每分鐘 60 次。全站會員共用額度，每天台灣時間上午 8 點重設，總用量由資料庫的原子更新限制。
 
 ## 發布後驗收

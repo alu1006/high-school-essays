@@ -1,4 +1,4 @@
-import test, {mock,after} from 'node:test';
+import test, {mock,after,beforeEach} from 'node:test';
 import {generateKeyPair, exportJWK, SignJWT} from 'jose';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -8,7 +8,19 @@ import worker from './worker.mjs';
 const origin='https://codinglu.tw';
 const {privateKey,publicKey} = await generateKeyPair('RS256');
 const key = {...await exportJWK(publicKey),kid:'test',alg:'RS256',use:'sig'};
-mock.method(globalThis,'fetch',async url=>{
+const root='https://firestore.googleapis.com/v1/projects/codinglu-members/databases/(default)/documents/';
+const access=allow=>Response.json({fields:{essays:{booleanValue:allow},main:{booleanValue:!allow}}});
+let permission;
+beforeEach(()=>{permission=()=>access(true)});
+mock.method(globalThis,'fetch',async (url,init)=>{
+  if (String(url).startsWith(root)) {
+    const path=String(url).slice(root.length);
+    assert.ok(path==='siteAccess/test-member'||path==='siteAccessConfig/defaults');
+    assert.equal(init.headers.Authorization,member);
+    assert.equal(init.redirect,'error');
+    assert.equal(init.cache,'no-store');
+    return permission(path);
+  }
   assert.equal(String(url),'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
   return Response.json({keys:[key]});
 });
@@ -58,9 +70,34 @@ test('only signed-in CodingLu members can use the allowance',async()=>{
   assert.equal(preflight.status,204);
   assert.match(preflight.headers.get('Access-Control-Allow-Headers'),/Authorization/);
   for (const auth of ['', 'Bearer invalid', await token({aud:'unrelated'}), await token({exp:now-10}),
-    await token({firebase:{sign_in_provider:'anonymous'}}),await token({user_id:'other'})]) {
+    await token({firebase:{sign_in_provider:'anonymous'}}),await token({user_id:'other'}),
+    await token({sub:'..'}),await token({sub:'one/two'})]) {
     assert.equal((await worker.fetch(request(basic,origin,auth),env)).status,401);
   }
   assert.equal((await worker.fetch(request(basic,'https://high-school-essays.codinglu.tw'),env)).status,403);
   assert.equal(sql.prepare('select count(*) as n from coach_usage').get().n,0);
+});
+
+test('rechecks essay permission before consuming quota on every AI request',async()=>{
+  const {env,sql}=setup();
+  const infer=mock.method(env.AI,'run');
+  const call=async status=>assert.equal((await worker.fetch(request(basic),env)).status,status);
+  await call(200);
+  permission=()=>access(false);
+  await call(403);
+  permission=()=>access('true');
+  await call(403);
+  permission=()=>new Response(null,{status:503});
+  await call(503);
+  for (const allowNew of [false,true]) {
+    permission=path=>path==='siteAccessConfig/defaults'
+      ? Response.json({fields:{allowNew:{booleanValue:allowNew}}})
+      : Response.json({error:{status:'NOT_FOUND'}},{status:404});
+    await call(allowNew ? 200 : 403);
+  }
+  permission=()=>access(true);
+  await call(200);
+  assert.equal(infer.mock.callCount(),3);
+  assert.equal(sql.prepare('select calls from coach_usage').get().calls,3);
+  sql.close();
 });
