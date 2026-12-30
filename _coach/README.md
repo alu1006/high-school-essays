@@ -1,6 +1,6 @@
 # 小論文三關練習
 
-正式頁面為 `writing.html#research`，作品卡以 `#research-作品數字ID` 開啟。資訊、商業、文學三篇導讀使用既有的作品連結與判讀題，其他作品由清單找到原文，學生自行閱讀。分頁草稿以 sessionStorage 暫存。只有學生主動加入前言時才沿用現有的章節筆記儲存流程。
+正式頁面為 `writing.html#research`，作品卡以 `#research-作品數字ID` 開啟。資訊、商業、文學三篇導讀使用既有的作品連結與判讀題，其他作品由清單找到原文，學生自行閱讀。訪客草稿以 sessionStorage 暫存，登入後可選擇匯入。會員三關進度由 codinglu-next 的 writing-api/research 獨立同步，只有學生主動加入前言時才沿用章節筆記儲存流程。本 AI 服務無權讀取會員草稿。
 
 ## 部署與檢查
 

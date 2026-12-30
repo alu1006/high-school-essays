@@ -39,32 +39,23 @@
     '回到作品的圖表或段落，哪個細節最能支持你的解讀？',
     '如果同學只拿到你列的證據，他能回答整句問題嗎？'
   ];
-  const key = 'essay-research-v1';
   let stage = 0, paperId = '129692', quizDone = false, pending;
-  let saved;
-  try { saved = JSON.parse(sessionStorage.getItem(key)); } catch {}
-  // Store each work's analysis separately so selecting a different card doesn't lose notes.
   const analyses = Object.create(null);
-  for (const [id, record] of Object.entries(saved?.analyses || {})) {
-    if (/^\d+$/.test(id) && record?.fields) analyses[id] = record;
-  }
-  function save() {
-    const fields = Object.fromEntries(groups.flat().map(k => [k,el(k).value]));
-    try {
-      if (quizDone || groups[1].some(value)) {
-        analyses[paperId] = {fields:Object.fromEntries(groups[1].map(k => [k,fields[k]])), quizDone};
-      } else delete analyses[paperId];
-      sessionStorage.setItem(key, JSON.stringify({stage, paperId, fields, analyses, checks:checks.map(c => c.checked)}));
-    } catch {
-      el('save').textContent = '無法暫存，重新整理前請先保留你的答案。';
-    }
+  function snapshot() {
+    const fields = Object.fromEntries([...groups[0],...groups[2]].map(k => [k,el(k).value]));
+    if (quizDone || groups[1].some(value)) {
+      analyses[paperId] = {fields:Object.fromEntries(groups[1].map(k => [k,el(k).value])), quizDone};
+    } else delete analyses[paperId];
+    return {stage, paperId, fields, analyses:structuredClone(analyses), checks:checks.map(c => c.checked)};
   }
   function showWork() {
     const sample = examples[paperId];
     const source = sample ? document.querySelector('#' + sample.anchor + ' .paper-link') : null;
     const option = el('work').selectedOptions[0];
-    el('paper').href = source ? source.href : option.dataset.pdf;
-    el('paper').textContent = (source ? source.textContent : option.dataset.title) + '　讀原文 ↗';
+    const url = source ? source.href : option.dataset.pdf;
+    if (url) el('paper').href = url;
+    else el('paper').removeAttribute('href');
+    el('paper').textContent = (source ? source.textContent : option.dataset.title) + (url ? '　讀原文 ↗' : '');
     el('source').hidden = !sample;
     if (sample) el('source').href = '#' + sample.anchor;
     el('extract').textContent = sample?.extract || '先讀原文的前言和研究方法，再找到一張圖表或一段文本。請用自己的話做筆記。';
@@ -124,8 +115,8 @@
     el('recap').textContent = '我的觀察　' + value('topic') + '\n研究範圍　' + value('scope') + '\n剛才學到的方法　' + value('method');
     el('summary').textContent = ownNotes();
     updateTabs();
-    save();
     if (scroll) {
+      sync.edit(true);
       document.querySelector('#research-title').focus({preventScroll:true});
       root.scrollIntoView({block:'start'});
     }
@@ -134,7 +125,7 @@
     clearAnswer();
     checks.forEach(c => c.checked = false);
     updateTabs();
-    save();
+    sync.edit();
   }
   all('#lab-ideas button').forEach((b,i) => b.onclick = () => {
     all('#lab-ideas button').forEach(other => other.setAttribute('aria-pressed',String(other === b)));
@@ -167,7 +158,7 @@
     el(k).setCustomValidity('');
     changed();
   });
-  checks.forEach(c => c.onchange = save);
+  checks.forEach(c => c.onchange = () => sync.edit(true));
   tabs.forEach((tab,i) => tab.onclick = () => render(i));
   el('back').onclick = () => render(stage-1);
   el('form').onsubmit = event => {
@@ -230,7 +221,7 @@
     }
   };
   el('download').onclick = () => {
-    const lines = ['我的小論文學習單',ownNotes(),'特優作品拆解',el('paper').textContent,el('paper').href,
+    const lines = ['我的小論文學習單',ownNotes(),'特優作品拆解',el('paper').textContent,el('paper').getAttribute('href') || '',
       '問題　' + value('aim'),'方法　' + value('method'),'證據　' + value('proof')];
     const file = document.createElement('a');
     file.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n\n')],{type:'text/plain;charset=utf-8'}));
@@ -260,60 +251,91 @@
     location.hash = 'chapter-1';
     note.focus({preventScroll:true});
   };
-  el('reset').onclick = () => {
-    if (!confirm('清除此分頁的三關草稿？已加入的前言筆記會保留。')) return;
+  function wipe() {
+    clearAnswer();
     el('form').reset();
     Object.keys(analyses).forEach(id => delete analyses[id]);
-    groups.flat().forEach(k => el(k).setCustomValidity(''));
+    groups.flat().forEach(k => {
+      el(k).value = '';
+      el(k).setCustomValidity('');
+    });
+    checks.forEach(c => c.checked = false);
     el('hint').hidden = true;
     all('#lab-ideas button').forEach(b => b.removeAttribute('aria-pressed'));
+    all('#lab-work option[data-pdf]').forEach(o => o.remove());
     paperId = '129692';
     el('work').value = paperId;
     quizDone = false;
     showWork();
+    render(0,false);
+  }
+  el('reset').onclick = () => {
+    const target = sync.isMember() ? '帳號內所有作品的三關進度' : '此分頁的三關草稿';
+    if (!confirm('確定清除' + target + '？已加入的前言筆記會保留。')) return;
+    wipe();
     render(0);
   };
-  async function start() {
-    const picked = location.hash.match(/^#research-(\d+)$/)?.[1];
-    if (picked) {
-      history.replaceState(null,'','#research');
-      root.scrollIntoView();
+  let picked = location.hash.match(/^#research-([0-9]{1,15})$/)?.[1];
+  if (picked) {
+    history.replaceState(null,'','#research');
+    root.scrollIntoView();
+  }
+  async function restore(saved, useLink, currentSession) {
+    const requested = useLink && picked;
+    const isId = id => typeof id === 'string' && /^[0-9]{1,15}$/.test(id);
+    const wanted = requested || (isId(saved?.paperId) ? saved.paperId : '129692');
+    const ids = new Set([wanted]);
+    for (const [id, record] of Object.entries(saved?.analyses || {})) {
+      if (isId(id) && record?.fields) ids.add(id);
     }
-    const wanted = picked || saved?.paperId || paperId;
     let failed = false;
-    if (!examples[wanted] && /^\d+$/.test(wanted)) {
+    if ([...ids].some(id => !examples[id])) {
       el('picked').textContent = '正在帶入選取的作品…';
-      el('form').inert = true;
-      el('next').disabled = true;
-      el('reset').disabled = true;
+      let works = [];
       try {
         const list = await fetch('essays_data.json',{signal:AbortSignal.timeout(12000)}).then(r => r.json());
-        const work = list.essays.find(w => String(w.id) === wanted);
-        if (!work || !work.pdf_link.startsWith('https://www.shs.edu.tw/')) throw Error();
-        const option = new Option(work.category + '　' + work.title, wanted);
-        option.dataset.title = work.title;
-        option.dataset.pdf = work.pdf_link;
+        works = list.essays;
+      } catch { /* Keep the saved notes usable even if the catalogue is offline. */ }
+      if (!currentSession()) return false;
+      const byId = new Map(works.map(w => [String(w.id),w]));
+      for (const id of ids) {
+        if (examples[id]) continue;
+        const work = byId.get(id);
+        const available = work?.pdf_link?.startsWith('https://www.shs.edu.tw/');
+        if (!available && id === wanted) failed = true;
+        if (!available && id !== saved?.paperId && !saved?.analyses?.[id]) continue;
+        const title = available ? work.title : '作品 ' + id + '（原文暫時無法載入）';
+        const option = new Option(available ? work.category + '　' + title : title, id);
+        option.dataset.title = title;
+        option.dataset.pdf = available ? work.pdf_link : '';
         el('work').add(option);
-      } catch { failed = true; }
-      el('form').inert = false;
-      el('next').disabled = false;
-      el('reset').disabled = false;
+      }
     }
-    if (!failed && /^\d+$/.test(wanted)) paperId = wanted;
+    if (!currentSession()) return false;
+    picked = null;
+    for (const id of ids) {
+      const record = saved?.analyses?.[id];
+      if (!record?.fields) continue;
+      const fields = Object.fromEntries(groups[1].map(k => [k,
+        typeof record.fields[k] === 'string' ? record.fields[k].slice(0,150) : '']));
+      analyses[id] = {fields,quizDone:record.quizDone === true};
+    }
+    el('work').value = wanted;
+    paperId = el('work').value || '129692';
     el('work').value = paperId;
     const same = saved?.paperId === paperId;
     if (saved?.fields) {
-      groups.flat().forEach(k => {
-        if (groups[1].includes(k)) return;
-        if (!el(k).value && typeof saved.fields[k] === 'string') el(k).value = saved.fields[k].slice(0,el(k).maxLength);
-      });
+      for (const k of [...groups[0],...groups[2]]) {
+        if (typeof saved.fields[k] === 'string') el(k).value = saved.fields[k].slice(0,el(k).maxLength);
+      }
       checks.forEach((c,i) => c.checked = same && saved.checks?.[i] === true);
     }
     restoreAnalysis();
-    if (failed) el('picked').textContent = '這篇暫時無法載入，請重試或選用下一關的三篇導讀。';
+    if (failed) el('picked').textContent = '原文暫時無法載入，可重新整理再試或選用三篇導讀。';
     let current = same && Number.isInteger(saved?.stage) ? Math.min(3,Math.max(0,saved.stage)) : 0;
     for (let i=0;i<current;i++) if (!valid(i)) current=i;
     render(current, false);
+    return !!requested && !same && !failed;
   }
-  start();
+  const sync = researchSync({el,restore,snapshot,wipe});
 })();

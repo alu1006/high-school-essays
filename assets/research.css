@@ -53,3 +53,8 @@
   .work-footer .lab-link { margin:0; }
 }
 @media print { #research { display:none; } }
+#research .lab-sync { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:10px 0; }
+#research .lab-sync small { margin:0; color:var(--teal); }
+#research .lab-sync small.sync-warning { color:#94470a; }
+#research .lab-sync button { padding:5px 9px; font-size:.87rem; }
+#research [inert] { opacity:.55; }

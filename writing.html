@@ -13,8 +13,9 @@
   <link rel="stylesheet" href="assets/writing.css">
   <script src="assets/guide-practice.js" defer></script>
   <script src="assets/writing.js" defer></script>
-  <link rel="stylesheet" href="assets/research.css">
-  <script src="assets/research.js" defer></script>
+  <link rel="stylesheet" href="assets/research.css?v=2">
+  <script src="assets/research-sync.js" defer></script>
+  <script src="assets/research.js?v=2" defer></script>
   <link rel="canonical" href="https://high-school-essays.codinglu.tw/writing.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_TW">
@@ -101,6 +102,13 @@
         <h2 id="research-title" tabindex="-1">小論文起步練習</h2>
         <span id="lab-count" aria-live="polite">第 1 關，共 3 關</span>
       </div>
+      <div class="lab-sync">
+        <small id="lab-save" role="status">正在確認登入狀態…</small>
+        <button id="lab-login" type="button" hidden>登入同步</button>
+        <button id="lab-import" type="button" hidden>匯入訪客草稿</button>
+        <button id="lab-retry" type="button" hidden>重試同步</button>
+        <button id="lab-backup" type="button" hidden>下載草稿</button>
+      </div>
       <div id="lab-steps" aria-label="練習進度">
         <button type="button" aria-current="step">01　選題</button>
         <button type="button" disabled>02　拆解作品</button>
@@ -128,7 +136,7 @@
             <option value="128857">商業類　麥茶偏好問卷</option>
             <option value="131031">文學類　兩位角色的選擇</option>
           </select>
-          <small>換篇時會在此分頁分開暫存筆記。</small>
+          <small>每篇作品會分開保留拆解筆記。</small>
           <div class="lab-box">
             <a id="lab-paper" href="#information" target="_blank" rel="noopener noreferrer"></a>
             <p id="lab-extract"></p>
@@ -180,7 +188,7 @@
         <p id="lab-notice" role="status"></p>
       </div>
       <div class="lab-row lab-foot">
-        <small id="lab-save">三關草稿只保留在此分頁，關閉前請下載或加入筆記。</small>
+        <small>使用共用電腦，請在完成後登出。</small>
         <button id="lab-reset" type="button">重新開始</button>
       </div>
     </section>
